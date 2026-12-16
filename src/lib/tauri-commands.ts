@@ -337,7 +337,7 @@ export async function bulkApprove(
 }
 
 // AI engine (QVAC sidecar) + Model Manager
-export type ModelPurpose = "ocr-detector" | "ocr-recognizer" | "llm" | "embedding" | "pii-classifier";
+export type ModelPurpose = "ocr-detector" | "ocr-recognizer" | "llm" | "embedding" | "pii-classifier" | "span-extractor";
 export type FitVerdict = "likely-fits" | "likely-too-large" | "unknown";
 
 export interface FitInfo {
@@ -375,7 +375,7 @@ export interface ModelInfo {
   fileCount: number;
 }
 
-export type Layer3Detector = "privacy-filter" | "llm";
+export type Layer3Detector = "rudar" | "privacy-filter" | "llm";
 
 export interface AiCapabilities {
   supported: boolean;
@@ -409,6 +409,8 @@ export interface AiCapabilities {
   /** The engine can run Privacy Filter here (null = not checked yet). */
   pfEngine: boolean | null;
   pfEngineReason: string | null;
+  /** Slovenian Rudar model installed. */
+  rudarInstalled: boolean;
 }
 
 export type ImportOutcome =

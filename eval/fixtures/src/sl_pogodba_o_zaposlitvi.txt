@@ -1,0 +1,32 @@
+id: sl_pogodba_o_zaposlitvi
+lang: sl
+kind: contract
+description: Pogodba o zaposlitvi z osebnimi podatki delavca (Slovenija). EMŠO brez etikete, osebna izkaznica, potni list, vozniško dovoljenje, številka zdravstvene kartice, plača, rojstni datum, mednarodna telefonska številka, PRIIMEK z velikimi črkami. Pasti: ZDR-1, kolektivna pogodba, Zavod za zdravstveno zavarovanje Slovenije, delovno mesto.
+---
+POGODBA O ZAPOSLITVI
+
+Delodajalec: [[CompanyName|Pekarna Jelovica d.o.o.]], [[Address|Kidričeva cesta 49, 4220 Škofja Loka]], matična št.: [[TaxId|1618033]], ki ga zastopa direktorica [[PersonName|Tanja Mrak]]
+
+Delavec: [[PersonName|Luka Štrukelj]], [[Address|Pot na Fužine 2, 1000 Ljubljana]], rojen [[DateOfBirth|17. 10. 1992]] (EMŠO [[NationalId|1710925053210]])
+
+1. člen
+Delavec se zaposli za nedoločen čas na delovnem mestu vodja izmene s polnim delovnim časom 40 ur tedensko od [[Date|1. januarja 2026]] dalje.
+
+2. člen
+Delavcu pripada osnovna bruto plača v višini [[MonetaryAmount|2.150,00 EUR]] mesečno. Plača se izplačuje na račun delavca [[IBAN|SI56 0510 0801 2345 667]].
+
+3. člen
+Delavec je ob sklenitvi pogodbe predložil osebno izkaznico št. [[NationalId|IB0487215]], potni list št. [[PassportNumber|PB1234567]] in vozniško dovoljenje št. [[DriversLicense|S00238815]]. Za službeno vožnjo bo uporabljal vozilo registrske oznake [[LicensePlate|KR 81-66P]].
+
+4. člen
+Delavec je zdravstveno zavarovan pri Zavodu za zdravstveno zavarovanje Slovenije, številka kartice zdravstvenega zavarovanja [[NationalId|098765432]].
+
+5. člen
+Za vse, kar ni urejeno s to pogodbo, se uporabljajo določbe Zakona o delovnih razmerjih (ZDR-1) in Kolektivne pogodbe za dejavnost živilskopredelovalne industrije.
+
+Kontakt delavca: [[PhoneNumber|+386 40 555 318]], [[Email|luka.strukelj@example.net]]
+
+Podpisnika:
+ŠTRUKELJ [[PersonName|Luka]]                    [[PersonName|Tanja Mrak]], direktorica
+
+Škofja Loka, [[Date|15. 12. 2025]]

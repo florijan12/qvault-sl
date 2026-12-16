@@ -17,6 +17,9 @@ pub enum ModelPurpose {
     /// Token classifier for PII (OpenAI Privacy Filter, run through
     /// `@qvac/onnx`; docs/qvac-integration.md §15).
     PiiClassifier,
+    /// Slovenian PII span extractor (Rudar GLiNER2, ONNX through
+    /// `@qvac/onnx`; see `crate::rudar`).
+    SpanExtractor,
 }
 
 /// One file of a multi-file model.
@@ -165,6 +168,46 @@ pub const CATALOG: &[CatalogModel] = &[
         dir: None,
         extra_files: &[],
     },
+    // Slovenian LLMs: GaMS (Generative Model for Slovene) by CJVT, University
+    // of Ljubljana, continued pre-training of Gemma 2 on Slovenian text.
+    // mradermacher's GGUF quantisations at pinned revisions; SHA-256 is the
+    // HF LFS object id.
+    CatalogModel {
+        id: "gams-2b-instruct-q8_0",
+        name: "GaMS 2B Instruct (Q8_0) — Slovenian",
+        purpose: ModelPurpose::Llm,
+        file_name: "gams-2b-instruct-q8_0.gguf",
+        url: Some("https://huggingface.co/mradermacher/GaMS-2B-Instruct-GGUF/resolve/b9ba9c3daa197fd79edcc52cadb75f919a03c352/GaMS-2B-Instruct.Q8_0.gguf"),
+        manual_url: None,
+        size: 2_784_495_936,
+        sha256: "b73e9a4f55ebffa4dfa8bc39852a53373f5e7c6bb1839079b7375810c6171404",
+        licence: "Gemma Terms of Use",
+        licence_url: "https://ai.google.dev/gemma/terms",
+        source: "Hugging Face mradermacher/GaMS-2B-Instruct-GGUF @ b9ba9c3 (base cjvt/GaMS-2B-Instruct)",
+        default_llm: false,
+        ram_needed: 4_294_967_296, // 4 GiB (estimate, not yet measured)
+        note: Some("Trained on Slovenian text. Same speed class as the default model."),
+        dir: None,
+        extra_files: &[],
+    },
+    CatalogModel {
+        id: "gams-9b-instruct-q4_k_m",
+        name: "GaMS 9B Instruct (Q4_K_M) — Slovenian, workstation",
+        purpose: ModelPurpose::Llm,
+        file_name: "gams-9b-instruct-q4_k_m.gguf",
+        url: Some("https://huggingface.co/mradermacher/GaMS-9B-Instruct-GGUF/resolve/05640ff5cce4e8f62dd5d1035d697a0b04079b54/GaMS-9B-Instruct.Q4_K_M.gguf"),
+        manual_url: None,
+        size: 5_761_058_528,
+        sha256: "926468db3dc7a4230b13700d082eabeab0958c70dee42a611d67a30d29351318",
+        licence: "Gemma Terms of Use",
+        licence_url: "https://ai.google.dev/gemma/terms",
+        source: "Hugging Face mradermacher/GaMS-9B-Instruct-GGUF @ 05640ff (base cjvt/GaMS-9B-Instruct)",
+        default_llm: false,
+        ram_needed: 8_589_934_592, // 8 GiB (estimate, not yet measured)
+        note: Some("Best Slovenian understanding; slow without a GPU. Needs 16 GB of memory."),
+        dir: None,
+        extra_files: &[],
+    },
     CatalogModel {
         id: "qwen3-4b-q4_k_m",
         name: "Qwen3 4B (Q4_K_M) — workstation",
@@ -303,6 +346,43 @@ pub const CATALOG: &[CatalogModel] = &[
             },
         ],
     },
+    // Slovenian Layer 3 detector: Rudar GLiNER2 PII (martinkorelic, Apache-2.0),
+    // exported to ONNX (fp32; dynamic int8 quantisation destroys the scores)
+    // by tools/rudar/export_onnx.py from the pinned revision ad9a7e7 and
+    // checked span-for-span against the PyTorch pipeline. No first-party
+    // ONNX host exists, so the files are import-only (built locally or taken
+    // from this fork's release) and recognised by SHA-256.
+    CatalogModel {
+        id: "rudar-gliner2-sl-pii",
+        name: "Rudar GLiNER2 PII — Slovenian",
+        purpose: ModelPurpose::SpanExtractor,
+        file_name: "rudar_sl_pii.onnx",
+        url: None,
+        manual_url: None,
+        size: 1_224_533_465,
+        sha256: "437c2fc829574cbe89e5586af411c777930a93fe79bb1203d818a858c7db395b",
+        licence: "Apache-2.0",
+        licence_url: "https://huggingface.co/martinkorelic/rudar-gliner2-sl-pii/blob/ad9a7e7d5c5295b2390b36a4d6f8a4c3d2af41d6/README.md",
+        source: "Hugging Face martinkorelic/rudar-gliner2-sl-pii @ ad9a7e7, ONNX export by tools/rudar/export_onnx.py",
+        default_llm: false,
+        ram_needed: 3_221_225_472, // 3 GiB (estimate: 1.2 GB fp32 weights + activations)
+        note: Some("Trained on Slovenian personal data: declined names, EMŠO, davčna številka, addresses, IBANs. About 3 seconds per page without a GPU."),
+        dir: Some("rudar-gliner2-sl-pii"),
+        extra_files: &[
+            CatalogFile {
+                name: "tokenizer.json",
+                url: None,
+                size: 16_337_353,
+                sha256: "a1c7ccb287623cccb7c03150953b6d2a09dd95122933393c9151c3a60095c97e",
+            },
+            CatalogFile {
+                name: "rudar_schema.json",
+                url: None,
+                size: 2_626,
+                sha256: "9281588a2e5bc04503b5589205252c004c68e920d99ef249d9a6659c5389a6f4",
+            },
+        ],
+    },
 ];
 
 pub fn find(id: &str) -> Option<&'static CatalogModel> {
@@ -326,6 +406,11 @@ pub fn find_part_by_sha256(sha: &str) -> Option<(&'static CatalogModel, CatalogF
 /// hashing the files of a folder import).
 pub fn has_file_of_size(size: u64) -> bool {
     CATALOG.iter().any(|m| m.files().iter().any(|f| f.size == size))
+}
+
+/// The Rudar (Slovenian) catalog entry.
+pub fn rudar() -> &'static CatalogModel {
+    CATALOG.iter().find(|m| m.purpose == ModelPurpose::SpanExtractor).expect("catalog has Rudar")
 }
 
 /// The Privacy Filter catalog entry.
@@ -381,6 +466,9 @@ mod tests {
                 assert!(url.starts_with("https://huggingface.co/"), "{} must be HTTPS from Hugging Face", m.id);
                 assert!(url.contains("/resolve/") && !url.contains("/resolve/main/"), "{} must pin a revision", m.id);
                 assert!(!url.contains("registry://") && !url.contains("pear://"));
+            }
+            if m.url.is_none() && m.manual_url.is_none() {
+                assert!(m.purpose == ModelPurpose::SpanExtractor, "{}: only Rudar is import-only without a manual URL", m.id);
             }
             if let Some(manual) = m.manual_url {
                 assert!(m.url.is_none(), "{}: manual_url is only for import-only models", m.id);

@@ -193,6 +193,7 @@
     "jurisdictionEU": "União Europeia",
     "jurisdictionBR": "Brasil",
     "jurisdictionDE": "Alemanha",
+    "jurisdictionSI": "Eslovênia",
     "sensitivity": "Sensibilidade: {{value}}%",
     "fewerDetections": "Menos detecções",
     "moreDetections": "Mais detecções",

@@ -1,7 +1,7 @@
 use regex::Regex;
 use uuid::Uuid;
 use crate::pipeline::patterns::global::{global_patterns, PatternDef};
-use crate::pipeline::patterns::{us, eu, br, de};
+use crate::pipeline::patterns::{us, eu, br, de, si};
 use crate::pipeline::types::{PiiEntity, PiiCategory};
 
 pub struct RegexScanner {
@@ -11,7 +11,7 @@ pub struct RegexScanner {
 
 /// A birth-date label right before a date ("born on", "fecha de nacimiento",
 /// "nascido em", …).
-const DOB_CONTEXT: &str = r"(?i)(?:date\s+of\s+birth|birth\s*date|born(?:\s+on)?|d\.?o\.?b\.?|nacid[oa](?:\s+el)?|fecha\s+de\s+nacimiento|nascid[oa](?:\s+em)?|data\s+de\s+nascimento|geboren(?:\s+am)?|geburtsdatum)\W{0,4}$";
+const DOB_CONTEXT: &str = r"(?i)(?:date\s+of\s+birth|birth\s*date|born(?:\s+on)?|d\.?o\.?b\.?|nacid[oa](?:\s+el)?|fecha\s+de\s+nacimiento|nascid[oa](?:\s+em)?|data\s+de\s+nascimento|geboren(?:\s+am)?|geburtsdatum|rojen[ai]?(?:\s+dne)?|roj\.|datum[au]?\s+rojstva|rojstn[iegm]+\s+datum[au]?)\W{0,4}$";
 
 /// Whether a date starting at `start` follows a birth-date label (the rule
 /// Layer 1 uses to type DateOfBirth; also used for Layer 3 dates).
@@ -35,6 +35,7 @@ impl RegexScanner {
                 "eu" => patterns.extend(eu::eu_patterns()),
                 "br" => patterns.extend(br::br_patterns()),
                 "de" => patterns.extend(de::de_patterns()),
+                "si" => patterns.extend(si::si_patterns()),
                 "global" => {}
                 _ => {}
             }

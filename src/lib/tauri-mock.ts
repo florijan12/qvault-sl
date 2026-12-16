@@ -129,11 +129,12 @@ export async function invoke(cmd: string, args?: any): Promise<any> {
         embeddingInstalled: false,
         entityEmbeddingsEnabled: true,
         embeddingReady: false,
-        layer3Detector: "privacy-filter",
+        layer3Detector: "rudar",
         layer3Thorough: false,
         pfInstalled: true,
         pfEngine: true,
         pfEngineReason: null,
+        rudarInstalled: true,
         models: [
           { id: "openai-privacy-filter-int8", name: "OpenAI Privacy Filter (int8)", purpose: "pii-classifier", size: 1646072849, sha256: "a325fb5341567a73c94e91ec5e49060d38d9b16111f518ad34773039a0c9c098", licence: "Apache-2.0", source: "Hugging Face openai/privacy-filter @ 7ffa9a0", downloadable: true, manualUrl: null, installed: true, custom: false, defaultLlm: false, ramNeeded: 2415919104, note: "Fast on any computer (well under a second per page without a GPU). Finds names, addresses, dates, contact details and account-style numbers; company names, amounts and case numbers stay with the rules (and the language model, if you also run it).", download: null, fit: { verdict: "likely-fits", evidence: "memory-estimate" }, fileCount: 4 },
           { id: "easyocr-craft-mlt-25k", name: "CRAFT text detector (EasyOCR, GGUF)", purpose: "ocr-detector", size: 83133856, sha256: "74501993caf4581ce09b280f49a1b3d249c0f5a78496e047718b398457a875aa", licence: "MIT / Apache-2.0", source: "QVAC model registry", downloadable: false, manualUrl: "https://github.com/santacroce-tech/qvault/releases/download/ocr-models-v1/craft_mlt_25k.gguf", installed: false, custom: false, defaultLlm: false, ramNeeded: 0, note: null, download: null, fit: null, fileCount: 1 },

@@ -9,6 +9,7 @@ pub mod storage;
 pub mod llm;
 pub mod ocr;
 pub mod privacy_filter;
+pub mod rudar;
 #[cfg(desktop)]
 pub mod qvac;
 

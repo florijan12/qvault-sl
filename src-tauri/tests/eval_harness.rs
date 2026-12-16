@@ -32,7 +32,7 @@ use app_lib::pipeline::heuristic_scanner::HeuristicScanner;
 use app_lib::pipeline::regex_scanner::RegexScanner;
 use app_lib::pipeline::types::PiiEntity;
 
-pub const JURISDICTIONS: [&str; 5] = ["global", "us", "eu", "br", "de"];
+pub const JURISDICTIONS: [&str; 6] = ["global", "us", "eu", "br", "de", "si"];
 
 // ── fixtures ─────────────────────────────────────────────────────────────
 
@@ -101,7 +101,7 @@ pub const CATEGORIES: [&str; 23] = [
 /// char boundaries, use a known category, and be sorted without overlaps.
 pub fn validate(fx: &Fixture) -> Vec<String> {
     let mut errs = Vec::new();
-    if !["en", "es", "pt"].contains(&fx.lang.as_str()) {
+    if !["en", "es", "pt", "sl"].contains(&fx.lang.as_str()) {
         errs.push(format!("{}: unknown lang {}", fx.id, fx.lang));
     }
     for (n, p) in fx.pages.iter().enumerate() {
@@ -568,7 +568,7 @@ fn layers_1_2_against_baseline() {
     let errs: Vec<String> = fixtures.iter().flat_map(validate).collect();
     assert!(errs.is_empty(), "invalid fixtures:\n{}", errs.join("\n"));
     let langs: std::collections::BTreeSet<&str> = fixtures.iter().map(|f| f.lang.as_str()).collect();
-    assert_eq!(langs.into_iter().collect::<Vec<_>>(), vec!["en", "es", "pt"]);
+    assert_eq!(langs.into_iter().collect::<Vec<_>>(), vec!["en", "es", "pt", "sl"]);
     let labelled: std::collections::BTreeSet<&str> = fixtures
         .iter()
         .flat_map(|f| f.pages.iter().flat_map(|p| p.spans.iter().filter(|s| !s.optional).map(|s| s.category.as_str())))

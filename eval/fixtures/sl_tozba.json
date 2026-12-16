@@ -1,0 +1,177 @@
+{
+  "id": "sl_tozba",
+  "lang": "sl",
+  "split": "dev",
+  "kind": "court filing",
+  "description": "Tožba za plačilo odškodnine (Slovenija). Opravilna številka, odvetniška družba, toženka d.d., zastopnik, registrska številka vozila, ZZZS številka, priimek samostojno po g./ga. Pasti: sodišča, zakoni in členi, sodna praksa VS RS, Zavarovalnica kot javni organ ni, mesto samo.",
+  "source": "src/sl_tozba.txt",
+  "pages": [
+    {
+      "text": "OKROŽNO SODIŠČE V MARIBORU\nSodna ulica 14\n2000 Maribor\n\nOpr. št. I P 412/2024\n\nTOŽEČA STRANKA: Tadej Zupančič, Partizanska cesta 7, 2000 Maribor, EMŠO 0911969500771, ki ga zastopa odvetnik Rok Vidmar, Odvetniška družba Vidmar in partnerji o.p., d.o.o., Slovenska ulica 40, 2000 Maribor\n\nTOŽENA STRANKA: Zavarovalnica Triglav d.d., Miklošičeva cesta 19, 1000 Ljubljana, matična številka: 5063345000, ki jo zastopa predsednik uprave Andrej Slapar\n\nzaradi plačila 18.450,00 EUR s pp.\n\nTOŽBA\n\n1. Tožnik je dne 14. junija 2023 utrpel telesne poškodbe v prometni nesreči na Tržaški cesti v Mariboru, ko je voznik Boštjan Kralj z osebnim avtomobilom registrske številke MB F7-21A zapeljal v križišče pri rdeči luči. Voznik je imel pri toženki sklenjeno zavarovanje avtomobilske odgovornosti po polici št. AO-2023-4418-77.\n\n2. Tožnik je bil zdravljen v UKC Maribor (številka zavarovane osebe 012345678). Škodo je toženki prijavil 3. 7. 2023 pod številko škodnega primera ŠP 23-118902, vendar toženka do danes ni plačala ničesar.\n\n3. Odgovornost toženke temelji na 131. in 179. členu Obligacijskega zakonika (OZ) ter Zakonu o obveznih zavarovanjih v prometu (ZOZP). Višina odškodnine je v skladu s sodno prakso (glej sodbo VS RS II Ips 123/2019).\n\n4. Priča: g. Kralj in ga. Mojca Horvat, Ulica heroja Šlandra 12, 2000 Maribor.\n\nDOKAZ: zdravstvena dokumentacija, zaslišanje tožnika in prič.\n\nTožnik predlaga, da sodišče toženki naloži plačilo 18.450,00 EUR z zakonskimi zamudnimi obrestmi od 1. 8. 2023 dalje.\n\nMaribor, 12. februarja 2024\n\nTadej Zupančič\npo pooblaščencu Rok Vidmar, odvetnik\n",
+      "spans": [
+        {
+          "start": 69,
+          "end": 81,
+          "category": "CaseNumber",
+          "text": "I P 412/2024"
+        },
+        {
+          "start": 101,
+          "end": 117,
+          "category": "PersonName",
+          "text": "Tadej Zupančič"
+        },
+        {
+          "start": 119,
+          "end": 152,
+          "category": "Address",
+          "text": "Partizanska cesta 7, 2000 Maribor"
+        },
+        {
+          "start": 160,
+          "end": 173,
+          "category": "NationalId",
+          "text": "0911969500771"
+        },
+        {
+          "start": 198,
+          "end": 208,
+          "category": "PersonName",
+          "text": "Rok Vidmar"
+        },
+        {
+          "start": 210,
+          "end": 262,
+          "category": "CompanyName",
+          "text": "Odvetniška družba Vidmar in partnerji o.p., d.o.o."
+        },
+        {
+          "start": 264,
+          "end": 296,
+          "category": "Address",
+          "text": "Slovenska ulica 40, 2000 Maribor"
+        },
+        {
+          "start": 315,
+          "end": 341,
+          "category": "CompanyName",
+          "text": "Zavarovalnica Triglav d.d."
+        },
+        {
+          "start": 343,
+          "end": 381,
+          "category": "Address",
+          "text": "Miklošičeva cesta 19, 1000 Ljubljana"
+        },
+        {
+          "start": 403,
+          "end": 413,
+          "category": "TaxId",
+          "text": "5063345000"
+        },
+        {
+          "start": 447,
+          "end": 460,
+          "category": "PersonName",
+          "text": "Andrej Slapar"
+        },
+        {
+          "start": 478,
+          "end": 491,
+          "category": "MonetaryAmount",
+          "text": "18.450,00 EUR"
+        },
+        {
+          "start": 525,
+          "end": 540,
+          "category": "Date",
+          "text": "14. junija 2023"
+        },
+        {
+          "start": 630,
+          "end": 644,
+          "category": "PersonName",
+          "text": "Boštjan Kralj"
+        },
+        {
+          "start": 688,
+          "end": 697,
+          "category": "LicensePlate",
+          "text": "MB F7-21A"
+        },
+        {
+          "start": 830,
+          "end": 845,
+          "category": "ClientId",
+          "text": "AO-2023-4418-77"
+        },
+        {
+          "start": 918,
+          "end": 927,
+          "category": "NationalId",
+          "text": "012345678"
+        },
+        {
+          "start": 958,
+          "end": 968,
+          "category": "Date",
+          "text": "3. 7. 2023"
+        },
+        {
+          "start": 1001,
+          "end": 1014,
+          "category": "ClientId",
+          "text": "ŠP 23-118902"
+        },
+        {
+          "start": 1299,
+          "end": 1304,
+          "category": "PersonName",
+          "text": "Kralj"
+        },
+        {
+          "start": 1312,
+          "end": 1324,
+          "category": "PersonName",
+          "text": "Mojca Horvat"
+        },
+        {
+          "start": 1326,
+          "end": 1364,
+          "category": "Address",
+          "text": "Ulica heroja Šlandra 12, 2000 Maribor"
+        },
+        {
+          "start": 1490,
+          "end": 1503,
+          "category": "MonetaryAmount",
+          "text": "18.450,00 EUR"
+        },
+        {
+          "start": 1539,
+          "end": 1549,
+          "category": "Date",
+          "text": "1. 8. 2023"
+        },
+        {
+          "start": 1567,
+          "end": 1585,
+          "category": "Date",
+          "text": "12. februarja 2024"
+        },
+        {
+          "start": 1587,
+          "end": 1603,
+          "category": "PersonName",
+          "text": "Tadej Zupančič"
+        },
+        {
+          "start": 1622,
+          "end": 1632,
+          "category": "PersonName",
+          "text": "Rok Vidmar"
+        }
+      ]
+    }
+  ]
+}

@@ -77,7 +77,7 @@ function parseSource (file) {
   for (const k of ['id', 'lang', 'kind', 'description']) {
     if (!meta[k]) throw new Error(`${file}: header needs ${k}`)
   }
-  if (!['en', 'es', 'pt'].includes(meta.lang)) throw new Error(`${file}: lang must be en|es|pt`)
+  if (!['en', 'es', 'pt', 'sl'].includes(meta.lang)) throw new Error(`${file}: lang must be en|es|pt|sl`)
   const body = raw.slice(sep + 5)
   const pages = body.split(/\n=== page ===\n/).map((p, n) => parsePage(p, `${file} page ${n + 1}`))
   const split = meta.split || 'dev'

@@ -1,0 +1,142 @@
+{
+  "id": "sl_najemna_pogodba",
+  "lang": "sl",
+  "split": "dev",
+  "kind": "contract",
+  "description": "Najemna pogodba za stanovanje (Slovenija). Sklonjena imena, EMŠO in davčna številka z etiketo, IBAN, naslovi s poštno številko, datumi z imenom meseca in v številkah, zneski v EUR. Pasti: zakoni, Uradni list, sodišče, opredeljeni pojmi (najemnik, najemodajalec), naslovi členov.",
+  "source": "src/sl_najemna_pogodba.txt",
+  "pages": [
+    {
+      "text": "NAJEMNA POGODBA\n\nki jo skleneta\n\nMarjeta Kovačič, Trubarjeva ulica 21, 1000 Ljubljana, EMŠO: 1204865051237, davčna številka: 44556675 (v nadaljevanju: najemodajalka)\n\nin\n\nŽiga Pečnik, Celovška cesta 108, 1000 Ljubljana, rojen dne 9. 11. 1969, davčna številka: 31415920 (v nadaljevanju: najemnik)\n\n1. člen (predmet pogodbe)\nNajemodajalka daje v najem stanovanje št. 14 v stavbi na naslovu Rožna dolina, Cesta IV 36, 1000 Ljubljana, ki ga je pridobila na podlagi kupoprodajne pogodbe z dne 3. marca 2019.\n\n2. člen (najemnina)\nNajemnik bo plačeval mesečno najemnino v višini 780,00 EUR na transakcijski račun najemodajalke SI56 0201 0001 2345 641, odprt pri banki NLB d.d., najkasneje do 8. dne v mesecu. Varščina znaša 1.560,00 € in se plača ob podpisu pogodbe.\n\n3. člen (trajanje)\nPogodba se sklene za določen čas od 1. 4. 2025 do 31. marca 2027. Za vprašanja, ki jih pogodba ne ureja, se uporablja Stanovanjski zakon (Uradni list RS, št. 69/03 in nadaljnji) ter Obligacijski zakonik.\n\n4. člen (stroški)\nStroške ogrevanja in električne energije plačuje najemnik neposredno dobavitelju Energetika Ljubljana d.o.o. Najemnik je dolžan najemodajalko obvestiti o okvari na telefonsko številko 041 555 019 ali po e-pošti marjeta.kovacic@example.si.\n\n5. člen (spori)\nMorebitne spore bosta stranki reševali sporazumno, sicer je pristojno Okrajno sodišče v Ljubljani.\n\nV Ljubljani, dne 20. 3. 2025\n\nNajemodajalka: Marjeta Kovačič          Najemnik: Žiga Pečnik\n",
+      "spans": [
+        {
+          "start": 33,
+          "end": 50,
+          "category": "PersonName",
+          "text": "Marjeta Kovačič"
+        },
+        {
+          "start": 52,
+          "end": 87,
+          "category": "Address",
+          "text": "Trubarjeva ulica 21, 1000 Ljubljana"
+        },
+        {
+          "start": 96,
+          "end": 109,
+          "category": "NationalId",
+          "text": "1204865051237"
+        },
+        {
+          "start": 130,
+          "end": 138,
+          "category": "TaxId",
+          "text": "44556675"
+        },
+        {
+          "start": 176,
+          "end": 189,
+          "category": "PersonName",
+          "text": "Žiga Pečnik"
+        },
+        {
+          "start": 191,
+          "end": 226,
+          "category": "Address",
+          "text": "Celovška cesta 108, 1000 Ljubljana"
+        },
+        {
+          "start": 238,
+          "end": 249,
+          "category": "DateOfBirth",
+          "text": "9. 11. 1969"
+        },
+        {
+          "start": 270,
+          "end": 278,
+          "category": "TaxId",
+          "text": "31415920"
+        },
+        {
+          "start": 400,
+          "end": 442,
+          "category": "Address",
+          "text": "Rožna dolina, Cesta IV 36, 1000 Ljubljana"
+        },
+        {
+          "start": 501,
+          "end": 514,
+          "category": "Date",
+          "text": "3. marca 2019"
+        },
+        {
+          "start": 589,
+          "end": 599,
+          "category": "MonetaryAmount",
+          "text": "780,00 EUR"
+        },
+        {
+          "start": 638,
+          "end": 661,
+          "category": "IBAN",
+          "text": "SI56 0201 0001 2345 641"
+        },
+        {
+          "start": 738,
+          "end": 750,
+          "category": "MonetaryAmount",
+          "text": "1.560,00 €"
+        },
+        {
+          "start": 843,
+          "end": 853,
+          "category": "Date",
+          "text": "1. 4. 2025"
+        },
+        {
+          "start": 857,
+          "end": 871,
+          "category": "Date",
+          "text": "31. marca 2027"
+        },
+        {
+          "start": 1118,
+          "end": 1145,
+          "category": "CompanyName",
+          "text": "Energetika Ljubljana d.o.o.",
+          "optional": true
+        },
+        {
+          "start": 1223,
+          "end": 1234,
+          "category": "PhoneNumber",
+          "text": "041 555 019"
+        },
+        {
+          "start": 1251,
+          "end": 1277,
+          "category": "Email",
+          "text": "marjeta.kovacic@example.si"
+        },
+        {
+          "start": 1417,
+          "end": 1428,
+          "category": "Date",
+          "text": "20. 3. 2025"
+        },
+        {
+          "start": 1445,
+          "end": 1462,
+          "category": "PersonName",
+          "text": "Marjeta Kovačič"
+        },
+        {
+          "start": 1482,
+          "end": 1495,
+          "category": "PersonName",
+          "text": "Žiga Pečnik"
+        }
+      ]
+    }
+  ]
+}

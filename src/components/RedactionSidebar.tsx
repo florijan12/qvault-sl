@@ -478,9 +478,9 @@ export default function RedactionSidebar({
                         {t('sidebar.knownEntity')}
                       </span>
                     )}
-                    {(r.detection_layer === "privacy-filter" || r.detection_layer === "llm") && (
+                    {(r.detection_layer === "privacy-filter" || r.detection_layer === "llm" || r.detection_layer === "rudar") && (
                       <span className="text-[10px] tracking-wide bg-violet-50 text-violet-700 px-1.5 py-0.5 rounded">
-                        {r.detection_layer === "privacy-filter" ? t('sidebar.layerPf') : t('sidebar.layerLlm')}
+                        {r.detection_layer === "rudar" ? t('sidebar.layerRudar') : r.detection_layer === "privacy-filter" ? t('sidebar.layerPf') : t('sidebar.layerLlm')}
                       </span>
                     )}
                     {marks[r.id] && (

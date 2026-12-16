@@ -166,6 +166,9 @@ const CLASSIFY_MAX_ID = 262143
 // Config keys for token-classifier sessions. The execution provider is not
 // configurable: always CPU (measured: CoreML is slower for this model).
 const CLASSIFIER_CONFIG_KEYS = { threads: 'int' }
+// Span extraction (Rudar): one window is <= 1,800 characters plus the
+// ~140-token schema prefix, well under this bound.
+const SPANS_MAX_TOKENS = 4096
 // modelId -> { handle, labels }
 const onnxSessions = new Map()
 let nextOnnxId = 1
@@ -230,7 +233,7 @@ function drainStdout () {
   return new Promise((resolve) => process.stdout.write('', resolve))
 }
 
-async function loadClassifier (params) {
+async function loadClassifier (params, type = 'token-classifier') {
   if (!onnx) throw new ProtocolError('UNAVAILABLE', 'the ONNX engine is not available on this platform')
   const modelPath = requireLocalPath(params.path, 'path')
   if (!modelPath.toLowerCase().endsWith('.onnx')) {
@@ -253,12 +256,17 @@ async function loadClassifier (params) {
   })
   const inputs = onnx.getInputInfo(handle).map((i) => i.name)
   const outputs = onnx.getOutputInfo(handle)
-  if (!inputs.includes('input_ids') || !inputs.includes('attention_mask') || outputs.length === 0) {
+  const need = type === 'span-extractor'
+    ? ['input_ids', 'attention_mask', 'word_index', 'schema_index']
+    : ['input_ids', 'attention_mask']
+  if (!need.every((n) => inputs.includes(n)) || outputs.length === 0) {
     onnx.destroySession(handle)
-    throw new ProtocolError('BAD_PARAMS', 'not a token-classification model (expects input_ids, attention_mask -> logits)')
+    throw new ProtocolError('BAD_PARAMS', type === 'span-extractor'
+      ? 'not a span-extraction model (expects input_ids, attention_mask, word_index, schema_index -> scores, count_logits)'
+      : 'not a token-classification model (expects input_ids, attention_mask -> logits)')
   }
   const modelId = `onnx-${nextOnnxId++}`
-  onnxSessions.set(modelId, { handle })
+  onnxSessions.set(modelId, { handle, type })
   logMeta(`loaded token-classifier model in ${Date.now() - started} ms`)
   return { modelId }
 }
@@ -278,7 +286,7 @@ const methods = {
       sidecar: SIDECAR_VERSION,
       inference: INFERENCE_VERSION,
       platform: `${process.platform}-${process.arch}`,
-      plugins: onnx ? ['ocr', 'llm', 'embeddings', 'token-classifier'] : ['ocr', 'llm', 'embeddings'],
+      plugins: onnx ? ['ocr', 'llm', 'embeddings', 'token-classifier', 'span-extractor'] : ['ocr', 'llm', 'embeddings'],
       onnx: onnx ? ONNX_VERSION : null,
       onnxError: onnx ? null : onnxError
     }
@@ -286,14 +294,14 @@ const methods = {
 
   async loadModel (params, ctx) {
     const type = params.type
-    if (type === 'token-classifier') return loadClassifier(params)
-    if (!MODEL_TYPES[type]) throw new ProtocolError('BAD_PARAMS', 'type must be one of ocr|llm|embeddings|token-classifier')
+    if (type === 'token-classifier' || type === 'span-extractor') return loadClassifier(params, type)
+    if (!MODEL_TYPES[type]) throw new ProtocolError('BAD_PARAMS', 'type must be one of ocr|llm|embeddings|token-classifier|span-extractor')
     const modelSrc = requireLocalPath(params.path, 'path')
     const modelConfig = sanitizeConfig(type, params.config)
     if (type === 'ocr' && !modelConfig.detectorModelSrc) {
       throw new ProtocolError('BAD_PARAMS', 'ocr requires config.detectorModelSrc')
     }
-    if (type === 'ocr' && !modelConfig.langList) modelConfig.langList = ['en']
+    if (type === 'ocr' && !modelConfig.langList) modelConfig.langList = ['sl', 'en']
     const started = Date.now()
     const p = sdk.loadModel({ modelSrc, modelType: MODEL_TYPES[type], modelConfig })
     ctx.entry.qvacRequestId = p.requestId
@@ -353,6 +361,48 @@ const methods = {
     const data = logits.data
     const b64 = Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString('base64')
     return { shape: [n, labels], logits: b64 }
+  },
+
+  // Run a GLiNER2 span-extraction model (Rudar, Slovenian PII) on one
+  // window: the app builds the input (schema prefix + per-word tokens) and
+  // decodes the result. Returns scores [labels, words, width] and the count
+  // head's logits, both base64 little-endian float32.
+  async spans (params, ctx) {
+    if (!onnx) throw new ProtocolError('UNAVAILABLE', 'the ONNX engine is not available on this platform')
+    const modelId = requireString(params.modelId, 'modelId')
+    const sess = onnxSessions.get(modelId)
+    if (!sess || sess.type !== 'span-extractor') throw new ProtocolError('MODEL_NOT_LOADED', 'model not loaded')
+    const toI64 = (arr, what, max, maxLen) => {
+      if (!Array.isArray(arr) || arr.length === 0 || arr.length > maxLen) {
+        throw new ProtocolError('BAD_PARAMS', `${what} must hold 1..${maxLen} integers`)
+      }
+      const out = new BigInt64Array(arr.length)
+      for (let i = 0; i < arr.length; i++) {
+        const v = arr[i]
+        if (!Number.isInteger(v) || v < 0 || v > max) throw new ProtocolError('BAD_PARAMS', `${what} out of range`)
+        out[i] = BigInt(v)
+      }
+      return out
+    }
+    const ids = toI64(params.inputIds, 'inputIds', CLASSIFY_MAX_ID, SPANS_MAX_TOKENS)
+    const n = ids.length
+    const words = toI64(params.wordIndex, 'wordIndex', n - 1, SPANS_MAX_TOKENS)
+    const schema = toI64(params.schemaIndex, 'schemaIndex', n - 1, 64)
+    ctx.entry.kind = 'spans'
+    await drainStdout()
+    const out = onnx.run(sess.handle, [
+      { name: 'input_ids', shape: [1, n], type: 'int64', data: ids },
+      { name: 'attention_mask', shape: [1, n], type: 'int64', data: new BigInt64Array(n).fill(1n) },
+      { name: 'word_index', shape: [words.length], type: 'int64', data: words },
+      { name: 'schema_index', shape: [schema.length], type: 'int64', data: schema }
+    ])
+    const scores = out.find((o) => o.name === 'scores')
+    const count = out.find((o) => o.name === 'count_logits')
+    if (!scores || !count || scores.type !== 'float32' || count.type !== 'float32') {
+      throw new ProtocolError('INTERNAL', 'unexpected span-extractor output')
+    }
+    const b64 = (d) => Buffer.from(d.buffer, d.byteOffset, d.byteLength).toString('base64')
+    return { scores: b64(scores.data), count: b64(count.data) }
   },
 
   async ocr (params, ctx) {

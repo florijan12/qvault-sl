@@ -101,8 +101,11 @@ fn reference_spans_fixture_is_consistent() {
     let pages = eval_pages();
     for (op, v) in reference["operating_points"].as_object().unwrap() {
         let fx = v["fixtures"].as_object().unwrap();
+        // The reference was recorded on the en/es/pt pages; the Slovenian
+        // fork's fixtures (`sl_*`) are scored by Rudar instead (tests/rudar_it.rs).
+        let pages: Vec<_> = pages.iter().filter(|(id, _)| !id.contains("sl_")).collect();
         assert_eq!(fx.len(), pages.len(), "{}", op);
-        for (id, texts) in &pages {
+        for (id, texts) in pages {
             let ps = fx[id].as_array().unwrap();
             assert_eq!(ps.len(), texts.len());
             for (spans, text) in ps.iter().zip(texts) {

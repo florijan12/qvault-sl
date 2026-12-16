@@ -93,7 +93,7 @@ pub struct AiSettings {
     /// `None` = on.
     #[serde(default)]
     pub entity_embeddings: Option<bool>,
-    /// Layer 3 detector: "privacy-filter" or "llm". `None` = [`DEFAULT_DETECTOR`].
+    /// Layer 3 detector: "rudar", "privacy-filter" or "llm". `None` = [`DEFAULT_DETECTOR`].
     #[serde(default)]
     pub layer3_detector: Option<String>,
     /// With Privacy Filter as the detector, also run the language model
@@ -105,9 +105,11 @@ pub struct AiSettings {
 /// Layer 3 detector ids (settings, capabilities, audit log).
 pub const DETECTOR_PF: &str = "privacy-filter";
 pub const DETECTOR_LLM: &str = "llm";
+/// Slovenian fork: Rudar GLiNER2 (Slovenian PII span model).
+pub const DETECTOR_RUDAR: &str = "rudar";
 /// The Layer 3 detector used when the user has not chosen one
 /// (docs/qvac-integration.md §15: decided on the eval's default gate).
-pub const DEFAULT_DETECTOR: &str = DETECTOR_PF;
+pub const DEFAULT_DETECTOR: &str = DETECTOR_RUDAR;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -190,6 +192,8 @@ pub struct Capabilities {
     pub pf_engine: Option<bool>,
     /// Why the Privacy Filter engine is unavailable, when it is.
     pub pf_engine_reason: Option<String>,
+    /// The Slovenian Rudar model files are installed.
+    pub rudar_installed: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -229,6 +233,7 @@ pub struct QvacService {
     onnx: Mutex<Option<(u64, bool, Option<String>)>>,
     /// Privacy Filter's tokenizer and calibration, loaded once per session.
     pf_assets: Mutex<Option<Arc<PfAssets>>>,
+    rudar_assets: Mutex<Option<Arc<crate::rudar::Assets>>>,
 }
 
 /// What Privacy Filter needs besides the ONNX session.
@@ -297,6 +302,7 @@ impl QvacService {
             ocr_lock: Mutex::new(()),
             onnx: Mutex::new(None),
             pf_assets: Mutex::new(None),
+            rudar_assets: Mutex::new(None),
         }
     }
 
@@ -369,7 +375,7 @@ impl QvacService {
     /// after Privacy Filter ("thorough").
     pub fn set_layer3_detector(&self, detector: Option<String>, thorough: Option<bool>) -> Result<(), String> {
         if let Some(d) = &detector {
-            if d != DETECTOR_PF && d != DETECTOR_LLM {
+            if d != DETECTOR_PF && d != DETECTOR_LLM && d != DETECTOR_RUDAR {
                 return Err(format!("unknown detector {}", d));
             }
         }
@@ -386,6 +392,10 @@ impl QvacService {
     /// The effective detector setting.
     pub fn layer3_detector(&self) -> String {
         self.settings.lock().unwrap().layer3_detector.clone().unwrap_or_else(|| DEFAULT_DETECTOR.to_string())
+    }
+
+    pub fn rudar_installed(&self) -> bool {
+        self.store.is_installed(catalog::rudar())
     }
 
     pub fn pf_installed(&self) -> bool {
@@ -554,12 +564,13 @@ impl QvacService {
             ModelPurpose::OcrRecognizer => {
                 let (det, _) = catalog::ocr_pair();
                 let det_path = self.verified_path(det.id).map_err(QvacError::Unavailable)?;
-                ("ocr", json!({"detectorModelSrc": det_path, "langList": ["en"]}))
+                ("ocr", json!({"detectorModelSrc": det_path, "langList": ["sl", "en"]}))
             }
             ModelPurpose::OcrDetector => return Err(QvacError::Protocol("load the recognizer instead".into())),
             // Model defaults (pooling and normalisation from the GGUF).
             ModelPurpose::Embedding => ("embeddings", json!({})),
             ModelPurpose::PiiClassifier => ("token-classifier", json!({})),
+            ModelPurpose::SpanExtractor => ("span-extractor", json!({})),
         };
         let started = Instant::now();
         let r = self.call(
@@ -795,6 +806,68 @@ impl QvacService {
         FitInfo { verdict: verdict.into(), evidence: Some("memory-estimate".into()) }
     }
 
+    /// Tokenizer and schema of the installed Rudar model (read once).
+    fn rudar_assets(&self) -> Result<Arc<crate::rudar::Assets>, String> {
+        if let Some(a) = self.rudar_assets.lock().unwrap().clone() {
+            return Ok(a);
+        }
+        let m = catalog::rudar();
+        self.verified_path(m.id)?;
+        let a = Arc::new(crate::rudar::Assets::load(
+            &self.store.file_path(m, "tokenizer.json"),
+            &self.store.file_path(m, "rudar_schema.json"),
+        )?);
+        *self.rudar_assets.lock().unwrap() = Some(Arc::clone(&a));
+        Ok(a)
+    }
+
+    /// Get Rudar ready for a scan (installed, ONNX engine, files verified,
+    /// tokenizer read, model loaded). Errors are user-facing reasons.
+    pub fn prepare_rudar(self: &Arc<Self>) -> Result<RudarSession, String> {
+        let m = catalog::rudar();
+        if !self.rudar_installed() {
+            return Err("the Slovenian model (Rudar) is not installed".into());
+        }
+        if !self.is_bundled() {
+            return Err("AI engine is not bundled in this build".into());
+        }
+        self.onnx_engine()?;
+        let assets = self.rudar_assets()?;
+        let (_, loaded_in) = self.ensure_loaded(m.id).map_err(|e| e.to_string())?;
+        Ok(RudarSession { service: Arc::clone(self), model: m.id.to_string(), assets, loaded_in })
+    }
+
+    fn rudar_spans(&self, model: &str, ids: &[u32], words: &[u32], schema: &[u32]) -> Result<(Vec<f32>, Vec<f32>), Layer3Error> {
+        use base64::Engine;
+        let qid = match self.ensure_loaded(model) {
+            Ok((q, _)) => q,
+            Err(QvacError::Unavailable(r)) => return Err(Layer3Error::Fatal(r)),
+            Err(e) => return Err(Layer3Error::Chunk(e.to_string())),
+        };
+        let params = json!({"modelId": qid, "inputIds": ids, "wordIndex": words, "schemaIndex": schema});
+        let r = match self.call("spans", params, CallOptions::timeout(CLASSIFY_TIMEOUT)) {
+            Ok(r) => r,
+            Err(QvacError::Unavailable(r)) => return Err(Layer3Error::Fatal(r)),
+            Err(QvacError::Remote { code, message }) if code == "MODEL_NOT_LOADED" => {
+                self.loaded.lock().unwrap().remove(model);
+                return Err(Layer3Error::Chunk(message));
+            }
+            Err(QvacError::Remote { code, message }) if code == "UNAVAILABLE" => return Err(Layer3Error::Fatal(message)),
+            Err(e) => return Err(Layer3Error::Chunk(e.to_string())),
+        };
+        let floats = |key: &str| -> Result<Vec<f32>, Layer3Error> {
+            let b64 = r.get(key).and_then(|v| v.as_str()).ok_or_else(|| Layer3Error::Chunk(format!("no {} in the answer", key)))?;
+            let bytes = base64::engine::general_purpose::STANDARD
+                .decode(b64)
+                .map_err(|_| Layer3Error::Chunk("invalid score encoding".into()))?;
+            if bytes.len() % 4 != 0 {
+                return Err(Layer3Error::Chunk("invalid score length".into()));
+            }
+            Ok(bytes.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect())
+        };
+        Ok((floats("scores")?, floats("count")?))
+    }
+
     /// Decide which Layer 3 detectors run for a scan, and prepare them.
     /// Never fails: what cannot run is reported in `notices` / `skip_reason`
     /// and the scan continues with what is available (at worst Layers 1–2).
@@ -808,6 +881,32 @@ impl QvacService {
         let detector = settings.layer3_detector.clone().unwrap_or_else(|| DEFAULT_DETECTOR.to_string());
         let thorough = settings.layer3_thorough.unwrap_or(false);
         let mut want_llm = detector == DETECTOR_LLM || thorough;
+        if detector == DETECTOR_RUDAR {
+            if self.rudar_installed() {
+                match self.prepare_rudar() {
+                    Ok(s) => plan.rudar = Some(s),
+                    Err(reason) => {
+                        log::warn!("Layer 3: Rudar unavailable: {}", reason);
+                        plan.notices.push(format!("the Slovenian model (Rudar) could not run ({})", reason));
+                        // Fall back to Privacy Filter, then the language model.
+                        if self.pf_installed() {
+                            match self.prepare_privacy_filter() {
+                                Ok(s) => plan.pf = Some(s),
+                                Err(r) => plan.notices.push(format!("Privacy Filter could not run ({})", r)),
+                            }
+                        }
+                        want_llm = want_llm || (plan.pf.is_none() && self.layer3_model().is_some());
+                    }
+                }
+            } else if self.pf_installed() {
+                match self.prepare_privacy_filter() {
+                    Ok(s) => plan.pf = Some(s),
+                    Err(r) => plan.notices.push(format!("Privacy Filter could not run ({})", r)),
+                }
+            } else if self.layer3_model().is_some() {
+                want_llm = true;
+            }
+        }
         if detector == DETECTOR_PF {
             if self.pf_installed() {
                 match self.prepare_privacy_filter() {
@@ -832,7 +931,7 @@ impl QvacService {
             match self.prepare_layer3() {
                 Ok(s) => plan.llm = Some(s),
                 Err(reason) => {
-                    if plan.pf.is_some() {
+                    if plan.pf.is_some() || plan.rudar.is_some() {
                         plan.notices.push(format!("the language model could not run ({})", reason));
                     } else {
                         plan.skip_reason = Some(reason);
@@ -840,7 +939,7 @@ impl QvacService {
                 }
             }
         }
-        if plan.pf.is_none() && plan.llm.is_none() && plan.skip_reason.is_none() {
+        if plan.pf.is_none() && plan.rudar.is_none() && plan.llm.is_none() && plan.skip_reason.is_none() {
             plan.skip_reason = Some(match plan.notices.first() {
                 Some(n) => n.clone(),
                 None => "no AI model installed".into(),
@@ -1022,7 +1121,7 @@ impl QvacService {
                 ram_needed: m.ram_needed,
                 note: m.note.map(Into::into),
                 download: downloads.get(m.id).cloned(),
-                fit: if m.purpose == ModelPurpose::PiiClassifier { Some(self.pf_fit()) } else { fit.get(m.id).cloned() },
+                fit: if matches!(m.purpose, ModelPurpose::PiiClassifier | ModelPurpose::SpanExtractor) { Some(self.pf_fit()) } else { fit.get(m.id).cloned() },
                 file_count: m.files().len(),
             })
             .collect();
@@ -1079,7 +1178,7 @@ impl QvacService {
         let onnx = self.onnx.lock().unwrap().clone().filter(|(g, _, _)| *g == generation);
         let pf_installed = self.pf_installed();
         let pf_engine = onnx.as_ref().map(|(_, ok, _)| *ok);
-        let pf_usable = pf_installed && pf_engine != Some(false);
+        let pf_usable = (pf_installed || self.rudar_installed()) && pf_engine != Some(false);
         Capabilities {
             supported: true,
             sidecar_bundled: self.is_bundled(),
@@ -1100,6 +1199,7 @@ impl QvacService {
             pf_installed,
             pf_engine,
             pf_engine_reason: onnx.and_then(|(_, _, r)| r),
+            rudar_installed: self.rudar_installed(),
             embedding_installed: self.store.is_installed(catalog::embedding_model()),
             entity_embeddings_enabled: settings.entity_embeddings != Some(false),
             embedding_ready: self.embedding_model().is_some() && available,
@@ -1150,6 +1250,9 @@ impl QvacService {
                         svc.downloads.lock().unwrap().remove(id);
                         if m.purpose == ModelPurpose::PiiClassifier {
                             *svc.pf_assets.lock().unwrap() = None;
+                        }
+                        if m.purpose == ModelPurpose::SpanExtractor {
+                            *svc.rudar_assets.lock().unwrap() = None;
                         }
                         Ok(started.elapsed())
                     }
@@ -1203,6 +1306,10 @@ impl QvacService {
                     *self.pf_assets.lock().unwrap() = None;
                     self.loaded.lock().unwrap().remove(id);
                 }
+                if models::purpose_of(id) == ModelPurpose::SpanExtractor {
+                    *self.rudar_assets.lock().unwrap() = None;
+                    self.loaded.lock().unwrap().remove(id);
+                }
             }
             ImportOutcome::NeedsConsent { .. } | ImportOutcome::Incomplete { .. } => {}
         }
@@ -1214,7 +1321,7 @@ impl QvacService {
         }
         // Unload it (and the OCR pair if either half goes).
         let affected: Vec<String> = match models::purpose_of(id) {
-            ModelPurpose::Llm | ModelPurpose::Embedding | ModelPurpose::PiiClassifier => vec![id.to_string()],
+            ModelPurpose::Llm | ModelPurpose::Embedding | ModelPurpose::PiiClassifier | ModelPurpose::SpanExtractor => vec![id.to_string()],
             _ => {
                 let (d, r) = catalog::ocr_pair();
                 vec![d.id.to_string(), r.id.to_string()]
@@ -1228,6 +1335,9 @@ impl QvacService {
         self.store.delete(id).map_err(|e| e.to_string())?;
         if models::purpose_of(id) == ModelPurpose::PiiClassifier {
             *self.pf_assets.lock().unwrap() = None;
+        }
+        if models::purpose_of(id) == ModelPurpose::SpanExtractor {
+            *self.rudar_assets.lock().unwrap() = None;
         }
         self.verified.lock().unwrap().remove(id);
         self.fit.lock().unwrap().remove(id);
@@ -1387,10 +1497,32 @@ impl PfEngine for PfSession {
     }
 }
 
+/// A prepared Rudar run; implements `crate::rudar::RudarEngine`.
+pub struct RudarSession {
+    service: Arc<QvacService>,
+    pub model: String,
+    assets: Arc<crate::rudar::Assets>,
+    /// Set when preparing the session loaded the model.
+    pub loaded_in: Option<Duration>,
+}
+
+impl RudarSession {
+    pub fn assets(&self) -> &crate::rudar::Assets {
+        &self.assets
+    }
+}
+
+impl crate::rudar::RudarEngine for RudarSession {
+    fn spans(&self, input_ids: &[u32], word_index: &[u32], schema_index: &[u32]) -> Result<(Vec<f32>, Vec<f32>), Layer3Error> {
+        self.service.rudar_spans(&self.model, input_ids, word_index, schema_index)
+    }
+}
+
 /// The Layer 3 detectors prepared for one scan.
 #[derive(Default)]
 pub struct Layer3Plan {
     pub pf: Option<PfSession>,
+    pub rudar: Option<RudarSession>,
     pub llm: Option<Layer3Session>,
     /// Things the user should know (a detector fell back or could not run).
     pub notices: Vec<String>,

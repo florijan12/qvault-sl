@@ -141,7 +141,7 @@ pub async fn scan_document_text(
     state: State<'_, AppState>,
     app_handle: tauri::AppHandle,
 ) -> Result<i32, String> {
-    let jurisdictions = vec!["global", "us", "eu", "br", "de"];
+    let jurisdictions = vec!["global", "us", "eu", "br", "de", "si"];
     let mut total_pii = 0;
     let total_pages = pages.len();
 
@@ -158,13 +158,22 @@ pub async fn scan_document_text(
     let mut layer3_notices: Vec<String> = Vec::new();
     let layer3_started = std::time::Instant::now();
     #[cfg(desktop)]
-    let (mut pf, mut layer3) = if layer3_enabled {
+    let (mut pf, mut rudar, mut layer3) = if layer3_enabled {
         let _ = app_handle.emit("scan-progress", serde_json::json!({
             "documentId": id, "page": 0, "totalPages": total_pages,
             "llmActive": true, "phase": "llm-loading",
         }));
         let plan = state.qvac.prepare_layer3_plan();
         if let Some(s) = &plan.pf {
+            if let Some(d) = s.loaded_in {
+                let _ = state.db.insert_audit_log(
+                    Some(&id),
+                    "model_load",
+                    Some(&format!("model={} purpose=layer3 duration_ms={}", s.model, d.as_millis())),
+                );
+            }
+        }
+        if let Some(s) = &plan.rudar {
             if let Some(d) = s.loaded_in {
                 let _ = state.db.insert_audit_log(
                     Some(&id),
@@ -196,10 +205,16 @@ pub async fn scan_document_text(
         }
         layer3_skip = plan.skip_reason;
         layer3_notices = plan.notices;
-        (plan.pf, plan.llm)
+        (plan.pf, plan.rudar, plan.llm)
     } else {
-        (None, None)
+        (None, None, None)
     };
+    #[cfg(desktop)]
+    let rudar_model = rudar.as_ref().map(|s| s.model.clone());
+    #[cfg(not(desktop))]
+    let rudar_model: Option<String> = None;
+    let mut rudar_entities = 0usize;
+    let mut rudar_failed_pages = 0usize;
     #[cfg(desktop)]
     let pf_model = pf.as_ref().map(|s| s.model.clone());
     #[cfg(not(desktop))]
@@ -229,7 +244,7 @@ pub async fn scan_document_text(
 
     for (page_num, text) in pages.iter().enumerate() {
         #[cfg(desktop)]
-        let llm_active = layer3.is_some() || pf.is_some();
+        let llm_active = layer3.is_some() || pf.is_some() || rudar.is_some();
         #[cfg(not(desktop))]
         let llm_active = false;
         // Emit scan progress event
@@ -278,6 +293,30 @@ pub async fn scan_document_text(
             // Privacy Filter (fast): stored at once unless the language model
             // also runs, in which case both are merged first (longer span wins).
             let mut pf_found: Option<Vec<crate::pipeline::types::PiiEntity>> = None;
+            // Rudar (Slovenian): same place in the flow as Privacy Filter.
+            if let Some(session) = rudar.as_ref() {
+                match crate::rudar::scan(session, session.assets(), text, page_num as u32, &existing) {
+                    Ok(r) => {
+                        rudar_entities += r.entities.len();
+                        pf_found = Some(r.entities);
+                    }
+                    Err(crate::llm::llm_scanner::Layer3Error::Chunk(reason)) => {
+                        log::warn!("Rudar: page {} skipped: {}", page_num, reason);
+                        rudar_failed_pages += 1;
+                    }
+                    Err(crate::llm::llm_scanner::Layer3Error::Fatal(reason)) => {
+                        log::warn!("Rudar stopped on page {}: {}", page_num, reason);
+                        rudar_failed_pages += total_pages - page_num;
+                        rudar = None;
+                        layer3_notices.push(format!(
+                            "the Slovenian model (Rudar) stopped on page {} ({}); the remaining pages have Layers 1-2{}",
+                            page_num + 1,
+                            reason,
+                            if layer3.is_some() { " and the language model" } else { " only" }
+                        ));
+                    }
+                }
+            }
             if let Some(session) = pf.as_ref() {
                 let cfg = crate::privacy_filter::scanner::PfConfig::default();
                 match crate::privacy_filter::scanner::scan(session, session.tokenizer(), session.calibration(), text, page_num as u32, &existing, &cfg) {
@@ -314,11 +353,16 @@ pub async fn scan_document_text(
             }
             let mut l3: Vec<crate::pipeline::types::PiiEntity> = Vec::new();
             if let Some(found) = pf_found.take() {
-                pf_entities += found.len();
+                let from_rudar = found.first().map(|e| e.layer == crate::rudar::LAYER).unwrap_or(rudar.is_some());
+                if !from_rudar {
+                    pf_entities += found.len();
+                }
                 if layer3.is_none() {
                     let kept = store_page_entities(&state, &id, page_num, found, &memory, &mut learned)?;
                     let _ = app_handle.emit("scan-page-results", serde_json::json!({
-                        "documentId": id, "page": page_num, "layer": crate::privacy_filter::LAYER, "count": kept.len(),
+                        "documentId": id, "page": page_num,
+                        "layer": if from_rudar { crate::rudar::LAYER } else { crate::privacy_filter::LAYER },
+                        "count": kept.len(),
                     }));
                     entities.extend(kept);
                 } else {
@@ -412,15 +456,18 @@ pub async fn scan_document_text(
     );
 
     if layer3_enabled {
-        let ran_any = layer3_model.is_some() || pf_model.is_some();
+        let ran_any = layer3_model.is_some() || pf_model.is_some() || rudar_model.is_some();
         let status = if !ran_any {
             "skipped"
-        } else if layer3_failed_chunks > 0 || pf_failed_pages > 0 || !layer3_notices.is_empty() {
+        } else if layer3_failed_chunks > 0 || pf_failed_pages > 0 || rudar_failed_pages > 0 || !layer3_notices.is_empty() {
             "partial"
         } else {
             "ran"
         };
         let mut detectors: Vec<&str> = Vec::new();
+        if rudar_model.is_some() {
+            detectors.push(crate::rudar::LAYER);
+        }
         if pf_model.is_some() {
             detectors.push(crate::privacy_filter::LAYER);
         }
@@ -432,6 +479,9 @@ pub async fn scan_document_text(
             if layer3_failed_chunks > 0 {
                 parts.push(format!("{} text chunk(s) could not be analysed", layer3_failed_chunks));
             }
+            if rudar_failed_pages > 0 && layer3_notices.is_empty() {
+                parts.push(format!("{} page(s) could not be analysed by the Slovenian model", rudar_failed_pages));
+            }
             if pf_failed_pages > 0 && layer3_notices.is_empty() {
                 parts.push(format!("{} page(s) could not be analysed by Privacy Filter", pf_failed_pages));
             }
@@ -441,8 +491,10 @@ pub async fn scan_document_text(
             Some(&id),
             "ai_scan",
             Some(&format!(
-                "layer=3 detectors={} pf_model={} model={} status={} duration_ms={} pf_entities={} entities={} pages={} failed_chunks={} pf_failed_pages={} merge_replaced={} merge_dropped={}{}",
+                "layer=3 detectors={} rudar_model={} rudar_entities={} pf_model={} model={} status={} duration_ms={} pf_entities={} entities={} pages={} failed_chunks={} pf_failed_pages={} merge_replaced={} merge_dropped={}{}",
                 if detectors.is_empty() { "-".to_string() } else { detectors.join("+") },
+                rudar_model.as_deref().unwrap_or("-"),
+                rudar_entities,
                 pf_model.as_deref().unwrap_or("-"),
                 layer3_model.as_deref().unwrap_or("-"),
                 status,
@@ -463,8 +515,9 @@ pub async fn scan_document_text(
             "reason": reason,
             "model": layer3_model,
             "pfModel": pf_model,
+            "rudarModel": rudar_model,
             "detectors": detectors,
-            "entities": layer3_entities + pf_entities,
+            "entities": layer3_entities + pf_entities + rudar_entities,
             "failedChunks": layer3_failed_chunks,
         }));
     }

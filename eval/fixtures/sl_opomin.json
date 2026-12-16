@@ -1,0 +1,153 @@
+{
+  "id": "sl_opomin",
+  "lang": "sl",
+  "split": "dev",
+  "kind": "letter",
+  "description": "Opomin pred tožbo, ki ga pošilja odvetniška pisarna (Slovenija). Naš znak, ID za DDV, TRR v starem zapisu, IBAN, URL portala, IP naslov, e-pošta, stacionarna in mobilna številka, s.p. kot podjetje. Pasti: FURS, Finančna uprava, Zakon o izvršbi in zavarovanju, Uradni list.",
+  "source": "src/sl_opomin.txt",
+  "pages": [
+    {
+      "text": "Odvetniška pisarna Mlakar in Petek d.o.o.\nDunajska cesta 156, 1000 Ljubljana\nTel.: 01 555 01 23, faks: (01) 555 01 24\nID za DDV: SI27182819\n\nNaš znak: MP-2025/0371\nLjubljana, 7. oktobra 2025\n\nAvtoprevozništvo Jure Rozman s.p.\nZgornje Pirniče 12, 1215 Medvode\n\nZadeva: OPOMIN PRED TOŽBO\n\nSpoštovani g. Rozman,\n\nv imenu in po pooblastilu naše stranke Gradbeništvo Kos d.o.o., Kamniška ulica 25, 1000 Ljubljana, vas pozivamo, da v osmih dneh poravnate zapadle obveznosti iz računov št. 2025-114 in 2025-131 v skupnem znesku 6.212,40 EUR.\n\nPlačilo izvedite na fiduciarni račun naše pisarne SI56 1910 0000 1234 573 s sklicem SI00 371-2025 ali na stari transakcijski račun 19100-0001234573.\n\nIz evidence spletnega portala https://portal.gradbenistvo-kos.example.si/narocila/2025/118 izhaja, da ste naročilo potrdili 2. 4. 2025 z IP naslova 198.51.100.42.\n\nČe plačila ne prejmemo, bomo brez nadaljnjega opomina vložili predlog za izvršbo na podlagi verodostojne listine po Zakonu o izvršbi in zavarovanju (ZIZ). O morebitnih davčnih vprašanjih se obrnite na Finančno upravo Republike Slovenije (FURS).\n\nZa dodatna pojasnila smo dosegljivi na info@mlakar-petek.example.si ali pri odvetnici Nini Petek na 031 555 210.\n\nS spoštovanjem,\n\nNina Petek, odvetnica\n",
+      "spans": [
+        {
+          "start": 0,
+          "end": 42,
+          "category": "CompanyName",
+          "text": "Odvetniška pisarna Mlakar in Petek d.o.o."
+        },
+        {
+          "start": 43,
+          "end": 77,
+          "category": "Address",
+          "text": "Dunajska cesta 156, 1000 Ljubljana"
+        },
+        {
+          "start": 84,
+          "end": 96,
+          "category": "PhoneNumber",
+          "text": "01 555 01 23"
+        },
+        {
+          "start": 104,
+          "end": 118,
+          "category": "PhoneNumber",
+          "text": "(01) 555 01 24"
+        },
+        {
+          "start": 130,
+          "end": 140,
+          "category": "TaxId",
+          "text": "SI27182819"
+        },
+        {
+          "start": 153,
+          "end": 165,
+          "category": "ClientId",
+          "text": "MP-2025/0371"
+        },
+        {
+          "start": 177,
+          "end": 192,
+          "category": "Date",
+          "text": "7. oktobra 2025"
+        },
+        {
+          "start": 194,
+          "end": 228,
+          "category": "CompanyName",
+          "text": "Avtoprevozništvo Jure Rozman s.p."
+        },
+        {
+          "start": 229,
+          "end": 262,
+          "category": "Address",
+          "text": "Zgornje Pirniče 12, 1215 Medvode"
+        },
+        {
+          "start": 307,
+          "end": 313,
+          "category": "PersonName",
+          "text": "Rozman"
+        },
+        {
+          "start": 356,
+          "end": 380,
+          "category": "CompanyName",
+          "text": "Gradbeništvo Kos d.o.o."
+        },
+        {
+          "start": 382,
+          "end": 416,
+          "category": "Address",
+          "text": "Kamniška ulica 25, 1000 Ljubljana"
+        },
+        {
+          "start": 532,
+          "end": 544,
+          "category": "MonetaryAmount",
+          "text": "6.212,40 EUR"
+        },
+        {
+          "start": 600,
+          "end": 623,
+          "category": "IBAN",
+          "text": "SI56 1910 0000 1234 573"
+        },
+        {
+          "start": 634,
+          "end": 647,
+          "category": "ClientId",
+          "text": "SI00 371-2025"
+        },
+        {
+          "start": 682,
+          "end": 698,
+          "category": "BankAccount",
+          "text": "19100-0001234573"
+        },
+        {
+          "start": 731,
+          "end": 791,
+          "category": "Url",
+          "text": "https://portal.gradbenistvo-kos.example.si/narocila/2025/118"
+        },
+        {
+          "start": 826,
+          "end": 836,
+          "category": "Date",
+          "text": "2. 4. 2025"
+        },
+        {
+          "start": 850,
+          "end": 863,
+          "category": "IpAddress",
+          "text": "198.51.100.42"
+        },
+        {
+          "start": 1159,
+          "end": 1187,
+          "category": "Email",
+          "text": "info@mlakar-petek.example.si"
+        },
+        {
+          "start": 1206,
+          "end": 1216,
+          "category": "PersonName",
+          "text": "Nini Petek"
+        },
+        {
+          "start": 1220,
+          "end": 1231,
+          "category": "PhoneNumber",
+          "text": "031 555 210"
+        },
+        {
+          "start": 1252,
+          "end": 1262,
+          "category": "PersonName",
+          "text": "Nina Petek"
+        }
+      ]
+    }
+  ]
+}

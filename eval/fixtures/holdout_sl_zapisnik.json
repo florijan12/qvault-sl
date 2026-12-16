@@ -1,0 +1,153 @@
+{
+  "id": "holdout_sl_zapisnik",
+  "lang": "sl",
+  "split": "holdout",
+  "kind": "minutes",
+  "description": "Zapisnik skupščine družbe (Slovenija), napisan pred preizkusom pravil in nikoli uporabljen za njihovo nastavljanje. Sklonjena imena v dajalniku in orodniku, notar, poslovni delež v odstotkih, BIC, davčna številka v obliki SI z razmikom, datum brez dneva.",
+  "source": "src/holdout_sl_zapisnik.txt",
+  "pages": [
+    {
+      "text": "ZAPISNIK\nseje skupščine družbe Lesnina Kogoj d.o.o., Vojkova cesta 63, 5000 Nova Gorica, ki je bila dne 28. 5. 2025 ob 10. uri v prostorih notarke Irene Vovk, Kidričeva ulica 9, 5000 Nova Gorica.\n\nNavzoči družbeniki:\n– Primož Kogoj (poslovni delež 60 %),\n– Urška Kogoj Bizjak (poslovni delež 40 %), ki jo na podlagi pooblastila z dne 20. maja 2025 zastopa Matej Bizjak.\n\nSejo je vodil Primož Kogoj, zapisnik je pisala Eva Lenarčič.\n\n1. točka: Sprejem letnega poročila za leto 2024\nSkupščina se je seznanila z letnim poročilom, ki izkazuje čisti dobiček v višini 84.300,00 EUR.\n\n2. točka: Imenovanje poslovodje\nZa poslovodjo se za dobo štirih let imenuje Marko Gregorič, rojen 5. 5. 1975, stanujoč Erjavčeva ulica 18, 5000 Nova Gorica, davčna številka SI 16180330. Družbenik Primožu Kogoju se zahvali za dosedanje delo.\n\n3. točka: Razno\nDružba bo dividendo izplačala do konca junija 2025 na račun pri banki z BIC kodo LJBASI2X. Sklep se vpiše v sodni register pri Okrožnem sodišču v Novi Gorici v skladu z Zakonom o gospodarskih družbah (ZGD-1).\n\nKontakt: tajnistvo@lesnina-kogoj.example.si, 05 555 41 20\n\nZapisnikarica: Eva Lenarčič\nPredsedujoči: Primož Kogoj\n",
+      "spans": [
+        {
+          "start": 34,
+          "end": 54,
+          "category": "CompanyName",
+          "text": "Lesnina Kogoj d.o.o."
+        },
+        {
+          "start": 56,
+          "end": 90,
+          "category": "Address",
+          "text": "Vojkova cesta 63, 5000 Nova Gorica"
+        },
+        {
+          "start": 107,
+          "end": 118,
+          "category": "Date",
+          "text": "28. 5. 2025"
+        },
+        {
+          "start": 150,
+          "end": 160,
+          "category": "PersonName",
+          "text": "Irene Vovk"
+        },
+        {
+          "start": 162,
+          "end": 198,
+          "category": "Address",
+          "text": "Kidričeva ulica 9, 5000 Nova Gorica"
+        },
+        {
+          "start": 227,
+          "end": 240,
+          "category": "PersonName",
+          "text": "Primož Kogoj"
+        },
+        {
+          "start": 269,
+          "end": 288,
+          "category": "PersonName",
+          "text": "Urška Kogoj Bizjak"
+        },
+        {
+          "start": 348,
+          "end": 361,
+          "category": "Date",
+          "text": "20. maja 2025"
+        },
+        {
+          "start": 370,
+          "end": 382,
+          "category": "PersonName",
+          "text": "Matej Bizjak"
+        },
+        {
+          "start": 399,
+          "end": 412,
+          "category": "PersonName",
+          "text": "Primož Kogoj"
+        },
+        {
+          "start": 433,
+          "end": 447,
+          "category": "PersonName",
+          "text": "Eva Lenarčič"
+        },
+        {
+          "start": 587,
+          "end": 600,
+          "category": "MonetaryAmount",
+          "text": "84.300,00 EUR"
+        },
+        {
+          "start": 681,
+          "end": 696,
+          "category": "PersonName",
+          "text": "Marko Gregorič"
+        },
+        {
+          "start": 704,
+          "end": 714,
+          "category": "DateOfBirth",
+          "text": "5. 5. 1975"
+        },
+        {
+          "start": 726,
+          "end": 763,
+          "category": "Address",
+          "text": "Erjavčeva ulica 18, 5000 Nova Gorica"
+        },
+        {
+          "start": 783,
+          "end": 794,
+          "category": "TaxId",
+          "text": "SI 16180330"
+        },
+        {
+          "start": 807,
+          "end": 822,
+          "category": "PersonName",
+          "text": "Primožu Kogoju"
+        },
+        {
+          "start": 912,
+          "end": 923,
+          "category": "Date",
+          "text": "junija 2025"
+        },
+        {
+          "start": 955,
+          "end": 963,
+          "category": "BankAccount",
+          "text": "LJBASI2X"
+        },
+        {
+          "start": 1098,
+          "end": 1132,
+          "category": "Email",
+          "text": "tajnistvo@lesnina-kogoj.example.si"
+        },
+        {
+          "start": 1134,
+          "end": 1146,
+          "category": "PhoneNumber",
+          "text": "05 555 41 20"
+        },
+        {
+          "start": 1163,
+          "end": 1177,
+          "category": "PersonName",
+          "text": "Eva Lenarčič"
+        },
+        {
+          "start": 1193,
+          "end": 1206,
+          "category": "PersonName",
+          "text": "Primož Kogoj"
+        }
+      ]
+    }
+  ]
+}

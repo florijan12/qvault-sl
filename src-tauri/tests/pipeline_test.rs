@@ -233,7 +233,7 @@ fn test_full_pipeline_brazil() {
 fn test_no_false_positives_on_clean_text() {
     let clean_text = "The quick brown fox jumps over the lazy dog. This is a normal sentence with no personal information. The year 2024 was eventful.";
 
-    let entities = pipeline::run_pipeline_no_llm(clean_text, 0, &["global", "us", "eu", "br", "de"]);
+    let entities = pipeline::run_pipeline_no_llm(clean_text, 0, &["global", "us", "eu", "br", "de", "si"]);
 
     println!("\n=== Clean Text Results ===");
     for e in &entities {
@@ -314,7 +314,7 @@ Gustavo Lima Caldeira de Andrada, Shareholder"#;
 
 #[test]
 fn test_legal_contract_names() {
-    let entities = pipeline::run_pipeline_no_llm(LEGAL_CONTRACT_PAGE4, 3, &["global", "us", "eu", "br", "de"]);
+    let entities = pipeline::run_pipeline_no_llm(LEGAL_CONTRACT_PAGE4, 3, &["global", "us", "eu", "br", "de", "si"]);
 
     println!("\n=== Legal Contract Page 4 (Signatures) ===");
     for e in &entities {
@@ -341,7 +341,7 @@ fn test_legal_contract_names() {
 
 #[test]
 fn test_legal_contract_dates_and_money() {
-    let entities = pipeline::run_pipeline_no_llm(LEGAL_CONTRACT_PAGE2, 1, &["global", "us", "eu", "br", "de"]);
+    let entities = pipeline::run_pipeline_no_llm(LEGAL_CONTRACT_PAGE2, 1, &["global", "us", "eu", "br", "de", "si"]);
 
     println!("\n=== Legal Contract Page 2 (Body) ===");
     for e in &entities {
@@ -400,7 +400,7 @@ CS MANAGEMENT GROUP LLC
 
 Roberto Santacroce Martins, Shareholder"#;
 
-    let entities = pipeline::run_pipeline_no_llm(text, 0, &["global", "us", "eu", "br", "de"]);
+    let entities = pipeline::run_pipeline_no_llm(text, 0, &["global", "us", "eu", "br", "de", "si"]);
 
     println!("\n=== Company Name Detection Test ===");
     for e in &entities {

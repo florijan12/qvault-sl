@@ -189,9 +189,79 @@ pub fn pt_nif(m: &str) -> Option<(usize, f64)> {
     ((if c >= 10 { 0 } else { c }) == d[8]).then(|| (m.len(), 0.95))
 }
 
+/// Slovenian EMŠO control digit (13 digits DDMMYYYRRBBBK, weights
+/// 7 6 5 4 3 2 7 6 5 4 3 2, mod 11; remainder 0 → 0, remainder 1 invalid).
+fn si_emso_ok(d: &[u32]) -> bool {
+    if d.len() != 13 {
+        return false;
+    }
+    let day = d[0] * 10 + d[1];
+    let month = d[2] * 10 + d[3];
+    if !(1..=31).contains(&day) || !(1..=12).contains(&month) {
+        return false;
+    }
+    const W: [u32; 12] = [7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+    let s: u32 = W.iter().zip(d).map(|(w, x)| w * x).sum();
+    let r = s % 11;
+    let k = if r == 0 { 0 } else { 11 - r };
+    k < 10 && k == d[12]
+}
+
+/// Bare EMŠO: a valid birth date and control digit are required.
+pub fn si_emso(m: &str) -> Option<(usize, f64)> {
+    si_emso_ok(&digits(m)).then(|| (m.len(), 0.93))
+}
+
+/// Labelled EMŠO: kept with a bad control digit, at lower confidence.
+pub fn si_emso_labelled(m: &str) -> Option<(usize, f64)> {
+    let d = digits(m);
+    if d.len() != 13 {
+        return None;
+    }
+    Some((m.len(), if si_emso_ok(&d) { 0.98 } else { 0.8 }))
+}
+
+/// Slovenian davčna številka: 8 digits, first not 0, weights 8..2 over the
+/// first seven, control = 11 - (sum mod 11), 10 → 0, 11 invalid.
+pub fn si_davcna_ok(m: &str) -> bool {
+    let d = digits(m);
+    if d.len() != 8 || d[0] == 0 {
+        return false;
+    }
+    let s: u32 = (0..7).map(|i| d[i] * (8 - i as u32)).sum();
+    let c = 11 - s % 11;
+    if c == 11 {
+        return false;
+    }
+    (if c == 10 { 0 } else { c }) == d[7]
+}
+
+/// Labelled davčna številka / ID za DDV: kept with a bad control digit, at
+/// lower confidence.
+pub fn si_davcna_labelled(m: &str) -> Option<(usize, f64)> {
+    if digits(m).len() != 8 {
+        return None;
+    }
+    Some((m.len(), if si_davcna_ok(m) { 0.97 } else { 0.8 }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn slovenian_numbers() {
+        // EMŠO: 0101006500006 is the textbook example (01.01.2006, region 50).
+        assert!(si_emso("0101006500006").is_some());
+        assert!(si_emso("0101006500007").is_none(), "bad control digit");
+        assert!(si_emso("3213006500006").is_none(), "no 32nd day");
+        assert_eq!(si_emso_labelled("0101006500007").map(|x| x.1), Some(0.8));
+        // Davčna številka: 8 digits with mod-11 control.
+        assert!(si_davcna_ok("10000003"));
+        assert!(si_davcna_ok("SI 12345679"));
+        assert!(!si_davcna_ok("10000006"));
+        assert!(!si_davcna_ok("01234567"), "cannot start with 0");
+    }
 
     #[test]
     fn br_and_pt_numbers() {
