@@ -1,0 +1,33 @@
+id: sl_najemna_pogodba
+lang: sl
+kind: contract
+description: Najemna pogodba za stanovanje (Slovenija). Sklonjena imena, EMŠO in davčna številka z etiketo, IBAN, naslovi s poštno številko, datumi z imenom meseca in v številkah, zneski v EUR. Pasti: zakoni, Uradni list, sodišče, opredeljeni pojmi (najemnik, najemodajalec), naslovi členov.
+---
+NAJEMNA POGODBA
+
+ki jo skleneta
+
+[[PersonName|Marjeta Kovačič]], [[Address|Trubarjeva ulica 21, 1000 Ljubljana]], EMŠO: [[NationalId|1204865051237]], davčna številka: [[TaxId|44556675]] (v nadaljevanju: najemodajalka)
+
+in
+
+[[PersonName|Žiga Pečnik]], [[Address|Celovška cesta 108, 1000 Ljubljana]], rojen dne [[DateOfBirth|9. 11. 1969]], davčna številka: [[TaxId|31415920]] (v nadaljevanju: najemnik)
+
+1. člen (predmet pogodbe)
+Najemodajalka daje v najem stanovanje št. 14 v stavbi na naslovu [[Address|Rožna dolina, Cesta IV 36, 1000 Ljubljana]], ki ga je pridobila na podlagi kupoprodajne pogodbe z dne [[Date|3. marca 2019]].
+
+2. člen (najemnina)
+Najemnik bo plačeval mesečno najemnino v višini [[MonetaryAmount|780,00 EUR]] na transakcijski račun najemodajalke [[IBAN|SI56 0201 0001 2345 641]], odprt pri banki NLB d.d., najkasneje do 8. dne v mesecu. Varščina znaša [[MonetaryAmount|1.560,00 €]] in se plača ob podpisu pogodbe.
+
+3. člen (trajanje)
+Pogodba se sklene za določen čas od [[Date|1. 4. 2025]] do [[Date|31. marca 2027]]. Za vprašanja, ki jih pogodba ne ureja, se uporablja Stanovanjski zakon (Uradni list RS, št. 69/03 in nadaljnji) ter Obligacijski zakonik.
+
+4. člen (stroški)
+Stroške ogrevanja in električne energije plačuje najemnik neposredno dobavitelju [[?CompanyName|Energetika Ljubljana d.o.o.]] Najemnik je dolžan najemodajalko obvestiti o okvari na telefonsko številko [[PhoneNumber|041 555 019]] ali po e-pošti [[Email|marjeta.kovacic@example.si]].
+
+5. člen (spori)
+Morebitne spore bosta stranki reševali sporazumno, sicer je pristojno Okrajno sodišče v Ljubljani.
+
+V Ljubljani, dne [[Date|20. 3. 2025]]
+
+Najemodajalka: [[PersonName|Marjeta Kovačič]]          Najemnik: [[PersonName|Žiga Pečnik]]

@@ -1,0 +1,28 @@
+id: holdout_sl_zapisnik
+lang: sl
+split: holdout
+kind: minutes
+description: Zapisnik skupščine družbe (Slovenija), napisan pred preizkusom pravil in nikoli uporabljen za njihovo nastavljanje. Sklonjena imena v dajalniku in orodniku, notar, poslovni delež v odstotkih, BIC, davčna številka v obliki SI z razmikom, datum brez dneva.
+---
+ZAPISNIK
+seje skupščine družbe [[CompanyName|Lesnina Kogoj d.o.o.]], [[Address|Vojkova cesta 63, 5000 Nova Gorica]], ki je bila dne [[Date|28. 5. 2025]] ob 10. uri v prostorih notarke [[PersonName|Irene Vovk]], [[Address|Kidričeva ulica 9, 5000 Nova Gorica]].
+
+Navzoči družbeniki:
+– [[PersonName|Primož Kogoj]] (poslovni delež 60 %),
+– [[PersonName|Urška Kogoj Bizjak]] (poslovni delež 40 %), ki jo na podlagi pooblastila z dne [[Date|20. maja 2025]] zastopa [[PersonName|Matej Bizjak]].
+
+Sejo je vodil [[PersonName|Primož Kogoj]], zapisnik je pisala [[PersonName|Eva Lenarčič]].
+
+1. točka: Sprejem letnega poročila za leto 2024
+Skupščina se je seznanila z letnim poročilom, ki izkazuje čisti dobiček v višini [[MonetaryAmount|84.300,00 EUR]].
+
+2. točka: Imenovanje poslovodje
+Za poslovodjo se za dobo štirih let imenuje [[PersonName|Marko Gregorič]], rojen [[DateOfBirth|5. 5. 1975]], stanujoč [[Address|Erjavčeva ulica 18, 5000 Nova Gorica]], davčna številka [[TaxId|SI 16180330]]. Družbenik [[PersonName|Primožu Kogoju]] se zahvali za dosedanje delo.
+
+3. točka: Razno
+Družba bo dividendo izplačala do konca [[Date|junija 2025]] na račun pri banki z BIC kodo [[BankAccount|LJBASI2X]]. Sklep se vpiše v sodni register pri Okrožnem sodišču v Novi Gorici v skladu z Zakonom o gospodarskih družbah (ZGD-1).
+
+Kontakt: [[Email|tajnistvo@lesnina-kogoj.example.si]], [[PhoneNumber|05 555 41 20]]
+
+Zapisnikarica: [[PersonName|Eva Lenarčič]]
+Predsedujoči: [[PersonName|Primož Kogoj]]

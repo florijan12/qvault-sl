@@ -1,0 +1,35 @@
+id: sl_tozba
+lang: sl
+kind: court filing
+description: Tožba za plačilo odškodnine (Slovenija). Opravilna številka, odvetniška družba, toženka d.d., zastopnik, registrska številka vozila, ZZZS številka, priimek samostojno po g./ga. Pasti: sodišča, zakoni in členi, sodna praksa VS RS, Zavarovalnica kot javni organ ni, mesto samo.
+---
+OKROŽNO SODIŠČE V MARIBORU
+Sodna ulica 14
+2000 Maribor
+
+Opr. št. [[CaseNumber|I P 412/2024]]
+
+TOŽEČA STRANKA: [[PersonName|Tadej Zupančič]], [[Address|Partizanska cesta 7, 2000 Maribor]], EMŠO [[NationalId|0911969500771]], ki ga zastopa odvetnik [[PersonName|Rok Vidmar]], [[CompanyName|Odvetniška družba Vidmar in partnerji o.p., d.o.o.]], [[Address|Slovenska ulica 40, 2000 Maribor]]
+
+TOŽENA STRANKA: [[CompanyName|Zavarovalnica Triglav d.d.]], [[Address|Miklošičeva cesta 19, 1000 Ljubljana]], matična številka: [[TaxId|5063345000]], ki jo zastopa predsednik uprave [[PersonName|Andrej Slapar]]
+
+zaradi plačila [[MonetaryAmount|18.450,00 EUR]] s pp.
+
+TOŽBA
+
+1. Tožnik je dne [[Date|14. junija 2023]] utrpel telesne poškodbe v prometni nesreči na Tržaški cesti v Mariboru, ko je voznik [[PersonName|Boštjan Kralj]] z osebnim avtomobilom registrske številke [[LicensePlate|MB F7-21A]] zapeljal v križišče pri rdeči luči. Voznik je imel pri toženki sklenjeno zavarovanje avtomobilske odgovornosti po polici št. [[ClientId|AO-2023-4418-77]].
+
+2. Tožnik je bil zdravljen v UKC Maribor (številka zavarovane osebe [[NationalId|012345678]]). Škodo je toženki prijavil [[Date|3. 7. 2023]] pod številko škodnega primera [[ClientId|ŠP 23-118902]], vendar toženka do danes ni plačala ničesar.
+
+3. Odgovornost toženke temelji na 131. in 179. členu Obligacijskega zakonika (OZ) ter Zakonu o obveznih zavarovanjih v prometu (ZOZP). Višina odškodnine je v skladu s sodno prakso (glej sodbo VS RS II Ips 123/2019).
+
+4. Priča: g. [[PersonName|Kralj]] in ga. [[PersonName|Mojca Horvat]], [[Address|Ulica heroja Šlandra 12, 2000 Maribor]].
+
+DOKAZ: zdravstvena dokumentacija, zaslišanje tožnika in prič.
+
+Tožnik predlaga, da sodišče toženki naloži plačilo [[MonetaryAmount|18.450,00 EUR]] z zakonskimi zamudnimi obrestmi od [[Date|1. 8. 2023]] dalje.
+
+Maribor, [[Date|12. februarja 2024]]
+
+[[PersonName|Tadej Zupančič]]
+po pooblaščencu [[PersonName|Rok Vidmar]], odvetnik

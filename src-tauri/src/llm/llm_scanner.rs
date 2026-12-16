@@ -85,22 +85,28 @@ pub enum PromptVersion {
     /// Phase 3: inclusion and exclusion rules, category glossary, three
     /// examples (EN/ES/PT) that each contain things *not* to extract.
     P3,
+    /// Slovenian fork: P3 plus Slovenian rules (declined names, EMŠO,
+    /// davčna številka, d.o.o./s.p., what not to extract in Slovenian legal
+    /// text) and a Slovenian worked example.
+    P3sl,
 }
 
 /// The prompt Layer 3 uses in the app.
-pub const DEFAULT_PROMPT: PromptVersion = PromptVersion::P3;
+pub const DEFAULT_PROMPT: PromptVersion = PromptVersion::P3sl;
 
 impl PromptVersion {
     pub fn id(&self) -> &'static str {
         match self {
             PromptVersion::P1b => "p1b",
             PromptVersion::P3 => "p3",
+            PromptVersion::P3sl => "p3sl",
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
         match s {
             "p1b" => Some(PromptVersion::P1b),
             "p3" => Some(PromptVersion::P3),
+            "p3sl" => Some(PromptVersion::P3sl),
             _ => None,
         }
     }
@@ -140,9 +146,48 @@ Rules:
 
 Categories: PersonName, CompanyName, Address, Email, PhoneNumber, Date (any calendar date), DateOfBirth (only a birth date), MonetaryAmount, SocialSecurityNumber, NationalId (identity card, DNI, NIE, CPF, RG, NINO), PassportNumber, DriversLicense, BankAccount (account, agency, routing number, SWIFT/BIC), CreditCard, IBAN, TaxId (EIN, VAT, NIF, CIF, CNPJ, Steuer-ID), CaseNumber, CourtFileNumber, ClientId (client, matter, claim, policy or employee number), IpAddress, Url, LicensePlate, MedicalRecordNumber.";
 
+/// Added to SYSTEM_P3 for Slovenian documents.
+const SYSTEM_SL: &str = "
+
+The document may be in Slovenian. For Slovenian text:
+- Names are declined (\"Janez Novak\", \"Janeza Novaka\", \"Janezu Novaku\", \"z Janezom Novakom\"); copy the name exactly in the form it has in the text. A surname after g./ga./gospod/gospa is a PersonName on its own.
+- Extract the person after roles such as tožnik, toženec, upnik, dolžnik, kupec, prodajalec, najemnik, najemodajalec, delavec, direktor, prokurist, odvetnik, notar, priča, zastopnik, pooblaščenec, but never the role word itself.
+- Companies end in d.o.o., d.d., k.d., d.n.o., s.p., so.p., o.p., z.o.o.; include the suffix.
+- EMŠO (13 digits) and the number of the health insurance card (9 digits) are NationalId; davčna številka, ID za DDV (SI + 8 digits) and matična številka are TaxId; TRR / IBAN SI56 ... is IBAN; opr. št. \"I P 412/2024\" is CaseNumber; naš znak, sklic, številka police or škodnega primera is ClientId; registrska številka \"LJ 12-34A\" is LicensePlate.
+- Dates look like \"15. 3. 2024\", \"15.03.2024\" or \"15. marca 2024\"; a date after rojen/rojena/datum rojstva is DateOfBirth. Amounts look like \"1.250,00 EUR\" or \"780,00 €\".
+- Do NOT extract: Republika Slovenija, sodišča (Okrajno/Okrožno/Višje/Vrhovno sodišče), ministrstva, FURS, ZZZS, upravne enote, zakoni and their abbreviations (OZ, ZPP, ZDR-1, ZGD-1, ZIZ), Uradni list RS and its numbers, člen numbers, sodna praksa (\"VS RS II Ips 123/2019\"), defined roles (\"najemnik\", \"tožeča stranka\"), job titles, a town on its own.";
+
+/// The Slovenian worked example (P3sl).
+fn few_shot_sl() -> (String, Value) {
+    (
+        "2. člen. V skladu z 2. členom Obligacijskega zakonika (Uradni list RS, št. 97/07) najemnik Andrej Golob, EMŠO 0505755001184, davčna številka 27182819, stanujoč Gosposvetska cesta 8, 2000 Maribor, plača družbi Stanovanja Rebec d.o.o. najemnino 640,00 EUR do 5. 4. 2025 na račun SI56 0400 1009 8765 486. Spor rešuje Okrajno sodišče v Mariboru pod opr. št. II P 77/2025. Obvestila g. Golobu na 041 555 222.".into(),
+        json!({"entities": [
+            {"text": "Andrej Golob", "category": "PersonName"},
+            {"text": "0505755001184", "category": "NationalId"},
+            {"text": "27182819", "category": "TaxId"},
+            {"text": "Gosposvetska cesta 8, 2000 Maribor", "category": "Address"},
+            {"text": "Stanovanja Rebec d.o.o.", "category": "CompanyName"},
+            {"text": "640,00 EUR", "category": "MonetaryAmount"},
+            {"text": "5. 4. 2025", "category": "Date"},
+            {"text": "SI56 0400 1009 8765 486", "category": "IBAN"},
+            {"text": "II P 77/2025", "category": "CaseNumber"},
+            {"text": "Golobu", "category": "PersonName"},
+            {"text": "041 555 222", "category": "PhoneNumber"}
+        ]}),
+    )
+}
+
 /// Worked examples sent as prior user/assistant turns.
 fn few_shots(v: PromptVersion) -> Vec<(String, Value)> {
     match v {
+        PromptVersion::P3sl => {
+            // The Slovenian example plus the English one (its exclusions:
+            // case-law citations, defined terms) keep the prompt short.
+            let mut v = few_shots(PromptVersion::P3);
+            v.truncate(1);
+            v.push(few_shot_sl());
+            v
+        }
         PromptVersion::P1b => vec![(
             "The tenant, Robert Klein, of 12 Oak Lane, Springfield, signed the lease with Acme Holdings LLC on behalf of client A-5521.".into(),
             json!({"entities": [
@@ -229,6 +274,9 @@ pub fn messages_with_examples(v: PromptVersion, chunk_text: &str, examples: &[cr
     let mut system = match v {
         PromptVersion::P1b => system_prompt_p1b(),
         PromptVersion::P3 => SYSTEM_P3.to_string(),
+        PromptVersion::P3sl => SYSTEM_P3
+            .replacen("(English, Spanish or Portuguese)", "(Slovenian, English, Spanish or Portuguese)", 1)
+            + SYSTEM_SL,
     };
     system.push_str(&examples_paragraph(examples));
     let mut out = vec![("system", system)];
@@ -1176,7 +1224,7 @@ mod tests {
         assert_eq!(CATEGORY_NAMES.len(), 23);
         let schema = response_schema();
         assert_eq!(schema["properties"]["entities"]["items"]["properties"]["category"]["enum"].as_array().unwrap().len(), 23);
-        for v in [PromptVersion::P1b, PromptVersion::P3] {
+        for v in [PromptVersion::P1b, PromptVersion::P3, PromptVersion::P3sl] {
             let m = messages(v, "chunk");
             assert!(m[0].1.contains("MedicalRecordNumber"), "{:?}", v);
             assert_eq!(m.last().unwrap(), &("user", "Document:\nchunk".to_string()));

@@ -34,7 +34,7 @@ use app_lib::pipeline::types::PiiEntity;
 use app_lib::qvac::{QvacService, SidecarPaths};
 use app_lib::storage::database::RedactionRow;
 
-const JURISDICTIONS: [&str; 5] = ["global", "us", "eu", "br", "de"];
+const JURISDICTIONS: [&str; 6] = ["global", "us", "eu", "br", "de", "si"];
 
 /// The 25 entities the website lists for demo.pdf (landing/index.html,
 /// "Extracted PII — Single Run Results"), with its category labels.

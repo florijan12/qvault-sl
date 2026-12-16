@@ -51,6 +51,7 @@ export default function Settings() {
                 <option value="eu">{t('settings.jurisdictionEU')}</option>
                 <option value="br">{t('settings.jurisdictionBR')}</option>
                 <option value="de">{t('settings.jurisdictionDE')}</option>
+                <option value="si">{t('settings.jurisdictionSI')}</option>
               </select>
             </div>
 

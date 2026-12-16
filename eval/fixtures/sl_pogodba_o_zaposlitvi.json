@@ -1,0 +1,141 @@
+{
+  "id": "sl_pogodba_o_zaposlitvi",
+  "lang": "sl",
+  "split": "dev",
+  "kind": "contract",
+  "description": "Pogodba o zaposlitvi z osebnimi podatki delavca (Slovenija). EMŠO brez etikete, osebna izkaznica, potni list, vozniško dovoljenje, številka zdravstvene kartice, plača, rojstni datum, mednarodna telefonska številka, PRIIMEK z velikimi črkami. Pasti: ZDR-1, kolektivna pogodba, Zavod za zdravstveno zavarovanje Slovenije, delovno mesto.",
+  "source": "src/sl_pogodba_o_zaposlitvi.txt",
+  "pages": [
+    {
+      "text": "POGODBA O ZAPOSLITVI\n\nDelodajalec: Pekarna Jelovica d.o.o., Kidričeva cesta 49, 4220 Škofja Loka, matična št.: 1618033, ki ga zastopa direktorica Tanja Mrak\n\nDelavec: Luka Štrukelj, Pot na Fužine 2, 1000 Ljubljana, rojen 17. 10. 1992 (EMŠO 1710925053210)\n\n1. člen\nDelavec se zaposli za nedoločen čas na delovnem mestu vodja izmene s polnim delovnim časom 40 ur tedensko od 1. januarja 2026 dalje.\n\n2. člen\nDelavcu pripada osnovna bruto plača v višini 2.150,00 EUR mesečno. Plača se izplačuje na račun delavca SI56 0510 0801 2345 667.\n\n3. člen\nDelavec je ob sklenitvi pogodbe predložil osebno izkaznico št. IB0487215, potni list št. PB1234567 in vozniško dovoljenje št. S00238815. Za službeno vožnjo bo uporabljal vozilo registrske oznake KR 81-66P.\n\n4. člen\nDelavec je zdravstveno zavarovan pri Zavodu za zdravstveno zavarovanje Slovenije, številka kartice zdravstvenega zavarovanja 098765432.\n\n5. člen\nZa vse, kar ni urejeno s to pogodbo, se uporabljajo določbe Zakona o delovnih razmerjih (ZDR-1) in Kolektivne pogodbe za dejavnost živilskopredelovalne industrije.\n\nKontakt delavca: +386 40 555 318, luka.strukelj@example.net\n\nPodpisnika:\nŠTRUKELJ Luka                    Tanja Mrak, direktorica\n\nŠkofja Loka, 15. 12. 2025\n",
+      "spans": [
+        {
+          "start": 35,
+          "end": 58,
+          "category": "CompanyName",
+          "text": "Pekarna Jelovica d.o.o."
+        },
+        {
+          "start": 60,
+          "end": 98,
+          "category": "Address",
+          "text": "Kidričeva cesta 49, 4220 Škofja Loka"
+        },
+        {
+          "start": 115,
+          "end": 122,
+          "category": "TaxId",
+          "text": "1618033"
+        },
+        {
+          "start": 150,
+          "end": 160,
+          "category": "PersonName",
+          "text": "Tanja Mrak"
+        },
+        {
+          "start": 171,
+          "end": 185,
+          "category": "PersonName",
+          "text": "Luka Štrukelj"
+        },
+        {
+          "start": 187,
+          "end": 219,
+          "category": "Address",
+          "text": "Pot na Fužine 2, 1000 Ljubljana"
+        },
+        {
+          "start": 227,
+          "end": 239,
+          "category": "DateOfBirth",
+          "text": "17. 10. 1992"
+        },
+        {
+          "start": 247,
+          "end": 260,
+          "category": "NationalId",
+          "text": "1710925053210"
+        },
+        {
+          "start": 384,
+          "end": 400,
+          "category": "Date",
+          "text": "1. januarja 2026"
+        },
+        {
+          "start": 465,
+          "end": 477,
+          "category": "MonetaryAmount",
+          "text": "2.150,00 EUR"
+        },
+        {
+          "start": 527,
+          "end": 550,
+          "category": "IBAN",
+          "text": "SI56 0510 0801 2345 667"
+        },
+        {
+          "start": 627,
+          "end": 636,
+          "category": "NationalId",
+          "text": "IB0487215"
+        },
+        {
+          "start": 654,
+          "end": 663,
+          "category": "PassportNumber",
+          "text": "PB1234567"
+        },
+        {
+          "start": 693,
+          "end": 702,
+          "category": "DriversLicense",
+          "text": "S00238815"
+        },
+        {
+          "start": 764,
+          "end": 773,
+          "category": "LicensePlate",
+          "text": "KR 81-66P"
+        },
+        {
+          "start": 911,
+          "end": 920,
+          "category": "NationalId",
+          "text": "098765432"
+        },
+        {
+          "start": 1116,
+          "end": 1131,
+          "category": "PhoneNumber",
+          "text": "+386 40 555 318"
+        },
+        {
+          "start": 1133,
+          "end": 1158,
+          "category": "Email",
+          "text": "luka.strukelj@example.net"
+        },
+        {
+          "start": 1182,
+          "end": 1186,
+          "category": "PersonName",
+          "text": "Luka"
+        },
+        {
+          "start": 1206,
+          "end": 1216,
+          "category": "PersonName",
+          "text": "Tanja Mrak"
+        },
+        {
+          "start": 1245,
+          "end": 1257,
+          "category": "Date",
+          "text": "15. 12. 2025"
+        }
+      ]
+    }
+  ]
+}

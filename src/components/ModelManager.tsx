@@ -83,15 +83,17 @@ export default function ModelManager() {
 
   const llms = useMemo(() => caps?.models.filter((m) => m.purpose === "llm") ?? [], [caps]);
   const pfModels = useMemo(() => caps?.models.filter((m) => m.purpose === "pii-classifier") ?? [], [caps]);
+  const rudarModels = useMemo(() => caps?.models.filter((m) => m.purpose === "span-extractor") ?? [], [caps]);
   const ocr = useMemo(() => caps?.models.filter((m) => m.purpose === "ocr-detector" || m.purpose === "ocr-recognizer") ?? [], [caps]);
   const embedding = useMemo(() => caps?.models.filter((m) => m.purpose === "embedding") ?? [], [caps]);
   const installedLlms = llms.filter((m) => m.installed);
   const pfUsable = !!caps?.pfInstalled && caps?.pfEngine !== false;
-  const anyDetector = installedLlms.length > 0 || pfUsable;
+  const rudarUsable = !!caps?.rudarInstalled && caps?.pfEngine !== false;
+  const anyDetector = installedLlms.length > 0 || pfUsable || rudarUsable;
   // Catalog notes are English in the backend; show the translation when there is one.
   const noteOf = (m: ModelInfo) =>
     m.note ? t(`ai.modelNotes.${m.id.replace(/[^a-z0-9]/gi, "_")}`, { defaultValue: m.note }) : null;
-  const hasRam = (m: ModelInfo) => m.purpose === "llm" || m.purpose === "embedding" || m.purpose === "pii-classifier";
+  const hasRam = (m: ModelInfo) => m.purpose === "llm" || m.purpose === "embedding" || m.purpose === "pii-classifier" || m.purpose === "span-extractor";
 
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
@@ -250,7 +252,7 @@ export default function ModelManager() {
           <div className="min-w-0">
             <div className="text-sm font-medium text-gray-800 truncate">
               {m.name}
-              {(m.purpose === "pii-classifier" || (m.defaultLlm && !pfModels.length)) && (
+              {(m.purpose === "span-extractor" || (m.defaultLlm && !pfModels.length && !rudarModels.length)) && (
                 <span className="ml-2 text-[10px] uppercase tracking-wide bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
                   {t("ai.recommended")}
                 </span>
@@ -269,7 +271,7 @@ export default function ModelManager() {
               </div>
             )}
             {m.note && <div className="text-xs text-gray-500 mt-0.5">{noteOf(m)}</div>}
-            {(m.purpose === "llm" || m.purpose === "pii-classifier") && m.installed && (
+            {(m.purpose === "llm" || m.purpose === "pii-classifier" || m.purpose === "span-extractor") && m.installed && (
               <div className="text-xs mt-0.5">
                 {m.fit ? (
                   <span
@@ -380,8 +382,8 @@ export default function ModelManager() {
         ) : (
           <fieldset className="space-y-1.5" disabled={busy !== null}>
             <legend className="text-xs font-medium text-gray-600">{t("ai.layer3Detector")}</legend>
-            {(["privacy-filter", "llm"] as Layer3Detector[]).map((d) => {
-              const available = d === "privacy-filter" ? caps.pfInstalled : installedLlms.length > 0;
+            {(["rudar", "privacy-filter", "llm"] as Layer3Detector[]).map((d) => {
+              const available = d === "rudar" ? caps.rudarInstalled : d === "privacy-filter" ? caps.pfInstalled : installedLlms.length > 0;
               return (
                 <label key={d} className={`flex items-start gap-2 text-sm ${available ? "text-gray-700 cursor-pointer" : "text-gray-400"}`}>
                   <input
@@ -392,17 +394,20 @@ export default function ModelManager() {
                     disabled={!available}
                     onChange={() => handleDetector(d)}
                   />
-                  <span>{d === "privacy-filter" ? t("ai.detectorPf") : t("ai.detectorLlm")}</span>
+                  <span>{d === "rudar" ? t("ai.detectorRudar") : d === "privacy-filter" ? t("ai.detectorPf") : t("ai.detectorLlm")}</span>
                 </label>
               );
             })}
+            {caps.layer3Detector === "rudar" && !caps.rudarInstalled && (
+              <p className="text-xs text-amber-700">{t("ai.rudarNotInstalled")}</p>
+            )}
             {caps.layer3Detector === "privacy-filter" && !caps.pfInstalled && (
               <p className="text-xs text-amber-700">{t("ai.pfNotInstalled")}</p>
             )}
             {caps.pfInstalled && caps.pfEngine === false && (
               <p className="text-xs text-amber-700">{t("ai.pfEngineUnavailable", { reason: caps.pfEngineReason ?? "" })}</p>
             )}
-            {caps.layer3Detector === "privacy-filter" && caps.pfInstalled && (
+            {((caps.layer3Detector === "privacy-filter" && caps.pfInstalled) || (caps.layer3Detector === "rudar" && caps.rudarInstalled)) && (
               <div className="pl-5 space-y-1">
                 <label className={`flex items-center gap-2 text-sm ${installedLlms.length === 0 ? "text-gray-400" : "text-gray-700 cursor-pointer"}`}>
                   <input
@@ -442,6 +447,11 @@ export default function ModelManager() {
       </div>
 
       {/* Models */}
+      <div>
+        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t("ai.rudarModels")}</h4>
+        <p className="text-xs text-gray-500 mt-1">{t("ai.rudarModelsDesc")}</p>
+        <ul>{rudarModels.map(renderModel)}</ul>
+      </div>
       <div>
         <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t("ai.pfModels")}</h4>
         <p className="text-xs text-gray-500 mt-1">{t("ai.pfModelsDesc")}</p>

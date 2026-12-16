@@ -18,7 +18,7 @@ use app_lib::document::text_match::{Folded, Needle};
 use app_lib::storage::database::RedactionRow;
 use lopdf::{dictionary, Document, Object, ObjectId, Stream};
 
-const JURISDICTIONS: [&str; 5] = ["global", "us", "eu", "br", "de"];
+const JURISDICTIONS: [&str; 6] = ["global", "us", "eu", "br", "de", "si"];
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")

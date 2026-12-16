@@ -1,0 +1,33 @@
+id: sl_opomin
+lang: sl
+kind: letter
+description: Opomin pred tožbo, ki ga pošilja odvetniška pisarna (Slovenija). Naš znak, ID za DDV, TRR v starem zapisu, IBAN, URL portala, IP naslov, e-pošta, stacionarna in mobilna številka, s.p. kot podjetje. Pasti: FURS, Finančna uprava, Zakon o izvršbi in zavarovanju, Uradni list.
+---
+[[CompanyName|Odvetniška pisarna Mlakar in Petek d.o.o.]]
+[[Address|Dunajska cesta 156, 1000 Ljubljana]]
+Tel.: [[PhoneNumber|01 555 01 23]], faks: [[PhoneNumber|(01) 555 01 24]]
+ID za DDV: [[TaxId|SI27182819]]
+
+Naš znak: [[ClientId|MP-2025/0371]]
+Ljubljana, [[Date|7. oktobra 2025]]
+
+[[CompanyName|Avtoprevozništvo Jure Rozman s.p.]]
+[[Address|Zgornje Pirniče 12, 1215 Medvode]]
+
+Zadeva: OPOMIN PRED TOŽBO
+
+Spoštovani g. [[PersonName|Rozman]],
+
+v imenu in po pooblastilu naše stranke [[CompanyName|Gradbeništvo Kos d.o.o.]], [[Address|Kamniška ulica 25, 1000 Ljubljana]], vas pozivamo, da v osmih dneh poravnate zapadle obveznosti iz računov št. 2025-114 in 2025-131 v skupnem znesku [[MonetaryAmount|6.212,40 EUR]].
+
+Plačilo izvedite na fiduciarni račun naše pisarne [[IBAN|SI56 1910 0000 1234 573]] s sklicem [[ClientId|SI00 371-2025]] ali na stari transakcijski račun [[BankAccount|19100-0001234573]].
+
+Iz evidence spletnega portala [[Url|https://portal.gradbenistvo-kos.example.si/narocila/2025/118]] izhaja, da ste naročilo potrdili [[Date|2. 4. 2025]] z IP naslova [[IpAddress|198.51.100.42]].
+
+Če plačila ne prejmemo, bomo brez nadaljnjega opomina vložili predlog za izvršbo na podlagi verodostojne listine po Zakonu o izvršbi in zavarovanju (ZIZ). O morebitnih davčnih vprašanjih se obrnite na Finančno upravo Republike Slovenije (FURS).
+
+Za dodatna pojasnila smo dosegljivi na [[Email|info@mlakar-petek.example.si]] ali pri odvetnici [[PersonName|Nini Petek]] na [[PhoneNumber|031 555 210]].
+
+S spoštovanjem,
+
+[[PersonName|Nina Petek]], odvetnica
